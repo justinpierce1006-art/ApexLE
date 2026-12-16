@@ -14,7 +14,12 @@ h1{margin:0;font-size:22px;letter-spacing:.5px;font-style:italic;font-weight:800
 h1 span{color:var(--red)}
 .flag{height:8px;border-radius:2px;margin-bottom:10px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/16px 16px}
 .hbtns button{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 8px;font-size:12px;margin-left:4px;cursor:pointer}
-.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px}
+.tabs button{flex:1;background:transparent;border:0;color:var(--mut);padding:8px 4px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--red);color:#fff}
+.sub{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.6px;background:#242936}
+.badge.road{background:#1d3b5c;color:#9ccbff}.badge.race{background:#4a1d1b;color:#ff9d99}
 .inputrow{position:relative;display:flex;gap:8px}
 #guess{flex:1;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);outline:none}
 #guess:focus{border-color:var(--red)}
@@ -47,6 +52,18 @@ dialog button.b.alt{background:var(--gray)}
 .stats b{display:block;font-size:20px}.stats span{font-size:11px;color:var(--mut)}
 .answer{font-size:18px;font-weight:800;margin:4px 0 2px}
 .foot{color:var(--mut);font-size:12px;margin-top:20px;text-align:center}
+
+.pierce{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#1b1410,#15171d);border:1px solid #3a2a20;border-radius:14px;padding:6px 14px 6px 6px;margin:0 0 12px}
+.pierce canvas{width:130px;height:130px;flex:none;margin:-4px 0}
+.pinfo{flex:1;min-width:0}
+.plabel{font-size:11px;letter-spacing:2px;font-weight:800;color:#ff9a4d;text-transform:uppercase}
+.prow{display:flex;align-items:baseline;gap:12px;margin:2px 0 6px}
+.ptime{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ppts{font-size:15px;font-weight:700;color:#ffd24d}
+.pbar{height:7px;border-radius:99px;background:#241b16;overflow:hidden}
+.pbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ff3b1d,#ff9a1d,#ffe14d)}
+.pmsg{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.3}
+.ppoints{font-size:15px;font-weight:700;color:#ffd24d;margin:2px 0 8px}
 </style>
 </head>
 <body>
@@ -57,32 +74,47 @@ dialog button.b.alt{background:var(--gray)}
     <div class="hbtns">
       <button id="bHelp">How to play</button>
       <button id="bStats">Stats</button>
-      <button id="bPractice">Practice</button>
     </div>
   </header>
+  <div class="tabs">
+    <button id="tDaily" class="on">Daily</button>
+    <button id="tRoad">Practice: Road</button>
+    <button id="tRace">Practice: Race</button>
+  </div>
   <p class="sub" id="modeLine"></p>
+  <div class="pierce">
+    <canvas id="pcanvas" width="130" height="130"></canvas>
+    <div class="pinfo">
+      <div class="plabel">Pierce Meter</div>
+      <div class="prow"><span class="ptime" id="pTime">3:00</span><span class="ppts" id="pPts">100 pts</span></div>
+      <div class="pbar"><i id="pBar"></i></div>
+      <div class="pmsg" id="pMsg"></div>
+    </div>
+  </div>
   <div class="inputrow">
-    <input id="guess" type="text" placeholder="Type a car, e.g. Porsche 919" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="guess" type="text" placeholder="Type a car..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <button id="go">Guess</button>
     <div id="sugg"></div>
   </div>
   <div class="count" id="count"></div>
   <div class="legend"><span><i style="background:var(--green)"></i>Match</span><span><i style="background:var(--yellow)"></i>Close</span><span><i style="background:var(--gray)"></i>No match</span><span>&uarr; answer is higher &nbsp; &darr; answer is lower</span></div>
   <div id="board"></div>
-  <div class="foot">Road cars, weird cars, GT and prototype racers.</div>
+  <div class="foot" id="foot"></div>
 </div>
 
 <dialog id="dHelp">
   <h2>How to play</h2>
-  <p>Guess the mystery car in 8 tries. After each guess, every attribute tile tells you how close you are.</p>
+  <p>Guess the mystery car in 8 tries. There are two games: <b>Road</b> (sporty or interesting street cars) and <b>Race</b> (prototypes, GT cars, touring cars and rally cars). The daily puzzle alternates between them and tells you which one it is. Autocomplete only shows cars from that game.</p>
   <ul>
-    <li><b>Type:</b> Road, Weird, GT3, GT (GT1/GT2/GTE) or Prototype. Yellow = same side of the fence (road vs race).</li>
+    <li><b>Body</b> (Road): Coupe, Convertible, Hatchback, Sedan, Wagon, Pickup, Microcar, Minivan. Yellow = same family (coupe/convertible, or sedan/wagon/hatchback).</li>
+    <li><b>Class</b> (Race): Prototype, GT3, GT (GT1/GT2/GTE/GT500), Touring, Rally. Yellow = GT3 vs GT, or Touring vs Rally.</li>
     <li><b>Year:</b> launch or first-race year. Yellow = within 5 years.</li>
     <li><b>Cyl:</b> cylinders. Yellow = within 2. Rotary engines count rotors.</li>
     <li><b>Engine:</b> Front, Mid or Rear.</li>
     <li><b>Intake:</b> NA, Turbo or Supercharged. Yellow = both forced induction.</li>
+    <li><b>Pierce Meter:</b> a 3-minute clock that starts when you start typing. Win fast and you score up to 100 points. When the flame burns out you can still finish, but it's worth 0.</li>
   </ul>
-  <p>Everyone gets the same car each day. It changes at local midnight. "Practice" is a round that doesn't count.</p>
+  <p>Everyone gets the same car each day, changing at local midnight. The practice tabs give random cars and don't count toward stats.</p>
   <button class="b" data-close>Let's go</button>
 </dialog>
 
@@ -90,6 +122,7 @@ dialog button.b.alt{background:var(--gray)}
   <h2 id="endTitle"></h2>
   <div class="answer" id="endAns"></div>
   <p id="endSub" style="margin-top:0"></p>
+  <div class="ppoints" id="endPierce"></div>
   <div class="stats" id="endStats"></div>
   <button class="b" id="bShare">Copy result</button>
   <button class="b alt" data-close>Close</button>
@@ -97,198 +130,535 @@ dialog button.b.alt{background:var(--gray)}
 </dialog>
 
 <script>
-// name, make, country, type, year, cylinders, engine position, drive, intake
-// Type: Road | Weird | GT3 | GT | Prototype.  Rotaries: cylinders = rotors.
-const DATA = [
-// ---------- Prototypes ----------
-["Audi R8 LMP900","Audi","Germany","Prototype",2000,8,"Mid","RWD","Turbo"],
-["Audi R10 TDI","Audi","Germany","Prototype",2006,12,"Mid","RWD","Turbo"],
-["Audi R15 TDI","Audi","Germany","Prototype",2009,10,"Mid","RWD","Turbo"],
-["Audi R18 e-tron quattro","Audi","Germany","Prototype",2012,6,"Mid","AWD","Turbo"],
-["Peugeot 905","Peugeot","France","Prototype",1990,10,"Mid","RWD","NA"],
-["Peugeot 908 HDi FAP","Peugeot","France","Prototype",2007,12,"Mid","RWD","Turbo"],
-["Peugeot 9X8","Peugeot","France","Prototype",2022,6,"Mid","AWD","Turbo"],
-["Porsche 919 Hybrid","Porsche","Germany","Prototype",2014,4,"Mid","AWD","Turbo"],
-["Porsche 963","Porsche","Germany","Prototype",2023,8,"Mid","RWD","Turbo"],
-["Toyota GT-One TS020","Toyota","Japan","Prototype",1998,8,"Mid","RWD","Turbo"],
-["Toyota TS050 Hybrid","Toyota","Japan","Prototype",2016,6,"Mid","AWD","Turbo"],
-["Toyota GR010 Hybrid","Toyota","Japan","Prototype",2021,6,"Mid","AWD","Turbo"],
-["Mazda 787B","Mazda","Japan","Prototype",1991,4,"Mid","RWD","NA"],
-["Mazda RT24-P","Mazda","Japan","Prototype",2017,4,"Mid","RWD","Turbo"],
-["Jaguar XJR-14","Jaguar","UK","Prototype",1991,8,"Mid","RWD","NA"],
-["Ferrari 333 SP","Ferrari","Italy","Prototype",1994,12,"Mid","RWD","NA"],
-["Ferrari 499P","Ferrari","Italy","Prototype",2023,6,"Mid","AWD","Turbo"],
-["Cadillac DPi-V.R","Cadillac","USA","Prototype",2017,8,"Mid","RWD","NA"],
-["Cadillac V-Series.R","Cadillac","USA","Prototype",2023,8,"Mid","RWD","NA"],
-["Acura ARX-05","Acura","Japan","Prototype",2018,6,"Mid","RWD","Turbo"],
-["BMW V12 LMR","BMW","Germany","Prototype",1999,12,"Mid","RWD","NA"],
-["BMW M Hybrid V8","BMW","Germany","Prototype",2023,8,"Mid","RWD","Turbo"],
-["Mercedes-Benz CLR","Mercedes-Benz","Germany","Prototype",1999,8,"Mid","RWD","NA"],
-["Bentley EXP Speed 8","Bentley","UK","Prototype",2001,8,"Mid","RWD","Turbo"],
-["Alpine A424","Alpine","France","Prototype",2024,6,"Mid","RWD","Turbo"],
-["Lamborghini SC63","Lamborghini","Italy","Prototype",2024,8,"Mid","RWD","Turbo"],
-["Glickenhaus SCG 007 LMH","Glickenhaus","USA","Prototype",2021,8,"Mid","RWD","Turbo"],
-["Oreca 07","Oreca","France","Prototype",2016,8,"Mid","RWD","NA"],
-["Pescarolo 01","Pescarolo","France","Prototype",2005,10,"Mid","RWD","NA"],
-// ---------- GT1 / GT2 / GTE ----------
-["McLaren F1 GTR","McLaren","UK","GT",1995,12,"Mid","RWD","NA"],
-["Mercedes-Benz CLK GTR","Mercedes-Benz","Germany","GT",1997,12,"Mid","RWD","NA"],
-["Porsche 911 GT1","Porsche","Germany","GT",1996,6,"Mid","RWD","Turbo"],
-["Porsche 911 GT1-98","Porsche","Germany","GT",1998,6,"Mid","RWD","Turbo"],
-["Nissan R390 GT1","Nissan","Japan","GT",1997,8,"Mid","RWD","Turbo"],
-["Dodge Viper GTS-R","Dodge","USA","GT",1996,10,"Front","RWD","NA"],
-["Panoz Esperante GTR-1","Panoz","USA","GT",1997,8,"Front","RWD","NA"],
-["Chevrolet Corvette C5-R","Chevrolet","USA","GT",1999,8,"Front","RWD","NA"],
-["Chevrolet Corvette C6.R","Chevrolet","USA","GT",2005,8,"Front","RWD","NA"],
-["Chevrolet Corvette C7.R","Chevrolet","USA","GT",2014,8,"Front","RWD","NA"],
-["Chevrolet Corvette C8.R","Chevrolet","USA","GT",2020,8,"Mid","RWD","NA"],
-["Aston Martin DBR9","Aston Martin","UK","GT",2005,12,"Front","RWD","NA"],
-["Maserati MC12 GT1","Maserati","Italy","GT",2004,12,"Mid","RWD","NA"],
-["Saleen S7-R","Saleen","USA","GT",2000,8,"Mid","RWD","NA"],
-["Ferrari 488 GTE","Ferrari","Italy","GT",2016,8,"Mid","RWD","Turbo"],
-["Ford GT GTE","Ford","USA","GT",2016,6,"Mid","RWD","Turbo"],
-["BMW M8 GTE","BMW","Germany","GT",2018,8,"Front","RWD","Turbo"],
-["Porsche 911 RSR","Porsche","Germany","GT",2017,6,"Mid","RWD","NA"],
-// ---------- GT3 ----------
-["Porsche 911 GT3 R (991)","Porsche","Germany","GT3",2016,6,"Rear","RWD","NA"],
-["Porsche 911 GT3 R (992)","Porsche","Germany","GT3",2023,6,"Rear","RWD","NA"],
-["Mercedes-AMG GT3","Mercedes-Benz","Germany","GT3",2015,8,"Front","RWD","NA"],
-["Mercedes-Benz SLS AMG GT3","Mercedes-Benz","Germany","GT3",2011,8,"Front","RWD","NA"],
-["BMW M4 GT3","BMW","Germany","GT3",2022,6,"Front","RWD","Turbo"],
-["Audi R8 LMS (2015)","Audi","Germany","GT3",2015,10,"Mid","RWD","NA"],
-["Lamborghini Huracan GT3","Lamborghini","Italy","GT3",2015,10,"Mid","RWD","NA"],
-["McLaren 720S GT3","McLaren","UK","GT3",2019,8,"Mid","RWD","Turbo"],
-["Aston Martin Vantage GT3","Aston Martin","UK","GT3",2019,8,"Front","RWD","Turbo"],
-["Lexus RC F GT3","Lexus","Japan","GT3",2017,8,"Front","RWD","NA"],
-["Acura NSX GT3","Acura","Japan","GT3",2017,6,"Mid","RWD","Turbo"],
-["Ford Mustang GT3","Ford","USA","GT3",2024,8,"Front","RWD","NA"],
-["Chevrolet Corvette Z06 GT3.R","Chevrolet","USA","GT3",2024,8,"Mid","RWD","NA"],
-["Bentley Continental GT3","Bentley","UK","GT3",2018,8,"Front","RWD","Turbo"],
-["Ferrari 458 Italia GT3","Ferrari","Italy","GT3",2011,8,"Mid","RWD","NA"],
-["Ferrari 488 GT3","Ferrari","Italy","GT3",2016,8,"Mid","RWD","Turbo"],
-["Ferrari 296 GT3","Ferrari","Italy","GT3",2023,6,"Mid","RWD","Turbo"],
-// ---------- Road ----------
-["Honda Civic Type R (EK9)","Honda","Japan","Road",1997,4,"Front","FWD","NA"],
-["Honda NSX","Honda","Japan","Road",1990,6,"Mid","RWD","NA"],
-["Honda S2000","Honda","Japan","Road",1999,4,"Front","RWD","NA"],
-["Toyota Supra (A80)","Toyota","Japan","Road",1993,6,"Front","RWD","Turbo"],
-["Toyota GR Yaris","Toyota","Japan","Road",2020,3,"Front","AWD","Turbo"],
-["Toyota GR86","Toyota","Japan","Road",2021,4,"Front","RWD","NA"],
-["Toyota Prius (XW10)","Toyota","Japan","Road",1997,4,"Front","FWD","NA"],
-["Mazda MX-5 Miata (NA)","Mazda","Japan","Road",1989,4,"Front","RWD","NA"],
-["Mazda RX-7 (FD)","Mazda","Japan","Road",1992,2,"Front","RWD","Turbo"],
-["Nissan Skyline GT-R (R34)","Nissan","Japan","Road",1999,6,"Front","AWD","Turbo"],
-["Nissan GT-R (R35)","Nissan","Japan","Road",2007,6,"Front","AWD","Turbo"],
-["Nissan 350Z","Nissan","Japan","Road",2002,6,"Front","RWD","NA"],
-["Subaru Impreza 22B STI","Subaru","Japan","Road",1998,4,"Front","AWD","Turbo"],
-["Mitsubishi Lancer Evolution VI","Mitsubishi","Japan","Road",1999,4,"Front","AWD","Turbo"],
-["Lexus LFA","Lexus","Japan","Road",2010,10,"Front","RWD","NA"],
-["Ford Focus RS (Mk1)","Ford","USA","Road",2002,4,"Front","FWD","Turbo"],
-["Ford Mustang GT (S197)","Ford","USA","Road",2005,8,"Front","RWD","NA"],
-["Ford GT (2005)","Ford","USA","Road",2005,8,"Mid","RWD","Supercharged"],
-["Ford GT (2017)","Ford","USA","Road",2017,6,"Mid","RWD","Turbo"],
-["Chevrolet Corvette Z06 (C5)","Chevrolet","USA","Road",2001,8,"Front","RWD","NA"],
-["Chevrolet Corvette ZR1 (C7)","Chevrolet","USA","Road",2019,8,"Front","RWD","Supercharged"],
-["Chevrolet Corvette Z06 (C8)","Chevrolet","USA","Road",2023,8,"Mid","RWD","NA"],
-["Dodge Viper RT/10","Dodge","USA","Road",1992,10,"Front","RWD","NA"],
-["Dodge Charger SRT Hellcat","Dodge","USA","Road",2015,8,"Front","RWD","Supercharged"],
-["Porsche 911 GT3 RS (997)","Porsche","Germany","Road",2007,6,"Rear","RWD","NA"],
-["Porsche 911 Turbo (996)","Porsche","Germany","Road",2000,6,"Rear","AWD","Turbo"],
-["Porsche Carrera GT","Porsche","Germany","Road",2003,10,"Mid","RWD","NA"],
-["Porsche 918 Spyder","Porsche","Germany","Road",2013,8,"Mid","AWD","NA"],
-["Porsche Cayman GT4 (981)","Porsche","Germany","Road",2015,6,"Mid","RWD","NA"],
-["Ferrari F50","Ferrari","Italy","Road",1995,12,"Mid","RWD","NA"],
-["Ferrari Enzo","Ferrari","Italy","Road",2002,12,"Mid","RWD","NA"],
-["Ferrari LaFerrari","Ferrari","Italy","Road",2013,12,"Mid","RWD","NA"],
-["Ferrari 458 Italia","Ferrari","Italy","Road",2009,8,"Mid","RWD","NA"],
-["Ferrari 812 Superfast","Ferrari","Italy","Road",2017,12,"Front","RWD","NA"],
-["Ferrari 296 GTB","Ferrari","Italy","Road",2022,6,"Mid","RWD","Turbo"],
-["Lamborghini Diablo","Lamborghini","Italy","Road",1990,12,"Mid","RWD","NA"],
-["Lamborghini Murcielago","Lamborghini","Italy","Road",2001,12,"Mid","AWD","NA"],
-["Lamborghini Gallardo","Lamborghini","Italy","Road",2003,10,"Mid","AWD","NA"],
-["Lamborghini Aventador","Lamborghini","Italy","Road",2011,12,"Mid","AWD","NA"],
-["Lamborghini Huracan","Lamborghini","Italy","Road",2014,10,"Mid","AWD","NA"],
-["McLaren F1","McLaren","UK","Road",1992,12,"Mid","RWD","NA"],
-["McLaren P1","McLaren","UK","Road",2013,8,"Mid","RWD","Turbo"],
-["McLaren 720S","McLaren","UK","Road",2017,8,"Mid","RWD","Turbo"],
-["Bugatti Veyron","Bugatti","France","Road",2005,16,"Mid","AWD","Turbo"],
-["Bugatti Chiron","Bugatti","France","Road",2016,16,"Mid","AWD","Turbo"],
-["Koenigsegg CCX","Koenigsegg","Sweden","Road",2006,8,"Mid","RWD","Supercharged"],
-["Koenigsegg Jesko","Koenigsegg","Sweden","Road",2020,8,"Mid","RWD","Turbo"],
-["Pagani Zonda C12","Pagani","Italy","Road",1999,12,"Mid","RWD","NA"],
-["Pagani Huayra","Pagani","Italy","Road",2012,12,"Mid","RWD","Turbo"],
-["Aston Martin One-77","Aston Martin","UK","Road",2009,12,"Front","RWD","NA"],
-["Aston Martin Valkyrie","Aston Martin","UK","Road",2021,12,"Mid","RWD","NA"],
-["Aston Martin DB11","Aston Martin","UK","Road",2016,12,"Front","RWD","Turbo"],
-["Lotus Elise (S1)","Lotus","UK","Road",1996,4,"Mid","RWD","NA"],
-["Lotus Esprit V8","Lotus","UK","Road",1996,8,"Mid","RWD","Turbo"],
-["Alfa Romeo 4C","Alfa Romeo","Italy","Road",2013,4,"Mid","RWD","Turbo"],
-["BMW M3 (E46)","BMW","Germany","Road",2000,6,"Front","RWD","NA"],
-["BMW M3 (E92)","BMW","Germany","Road",2007,8,"Front","RWD","NA"],
-["BMW M5 (E39)","BMW","Germany","Road",1998,8,"Front","RWD","NA"],
-["BMW i8","BMW","Germany","Road",2014,3,"Mid","AWD","Turbo"],
-["Mercedes-Benz SLR McLaren","Mercedes-Benz","Germany","Road",2003,8,"Front","RWD","Supercharged"],
-["Mercedes-AMG One","Mercedes-Benz","Germany","Road",2022,6,"Mid","AWD","Turbo"],
-["Mercedes-Benz C63 AMG (W204)","Mercedes-Benz","Germany","Road",2008,8,"Front","RWD","NA"],
-["Audi R8 (V8)","Audi","Germany","Road",2006,8,"Mid","AWD","NA"],
-["Audi RS2 Avant","Audi","Germany","Road",1994,5,"Front","AWD","Turbo"],
-["Audi RS6 (C5)","Audi","Germany","Road",2002,8,"Front","AWD","Turbo"],
-["Volkswagen Golf GTI (Mk1)","Volkswagen","Germany","Road",1976,4,"Front","FWD","NA"],
-["Volkswagen Golf R32 (Mk4)","Volkswagen","Germany","Road",2002,6,"Front","AWD","NA"],
-["Volvo 850 T-5R","Volvo","Sweden","Road",1995,5,"Front","FWD","Turbo"],
-["Mini Cooper S (R53)","Mini","UK","Road",2002,4,"Front","FWD","Supercharged"],
-// ---------- Weird ----------
-["Reliant Robin","Reliant","UK","Weird",1973,4,"Front","RWD","NA"],
-["Citroen 2CV","Citroen","France","Weird",1948,2,"Front","FWD","NA"],
-["Smart Fortwo (W450)","Smart","Germany","Weird",1998,3,"Rear","RWD","Turbo"],
-["Peel P50","Peel","UK","Weird",1962,1,"Rear","RWD","NA"],
-["BMW Isetta","BMW","Germany","Weird",1955,1,"Rear","RWD","NA"],
-["Trabant 601","Trabant","Germany","Weird",1964,2,"Front","FWD","NA"],
-["Honda Beat","Honda","Japan","Weird",1991,3,"Mid","RWD","NA"],
-["Suzuki Cappuccino","Suzuki","Japan","Weird",1991,3,"Front","RWD","Turbo"],
-["Autozam AZ-1","Mazda","Japan","Weird",1992,3,"Mid","RWD","Turbo"],
-["Nissan Figaro","Nissan","Japan","Weird",1991,4,"Front","RWD","Turbo"],
-["Pontiac Aztek","Pontiac","USA","Weird",2001,6,"Front","FWD","NA"],
-["Fiat Multipla","Fiat","Italy","Weird",1998,4,"Front","FWD","NA"],
-["Chrysler Prowler","Chrysler","USA","Weird",1997,6,"Front","RWD","NA"],
-["Chevrolet SSR","Chevrolet","USA","Weird",2003,8,"Front","RWD","NA"],
-["Subaru SVX","Subaru","Japan","Weird",1991,6,"Front","AWD","NA"],
-["Mitsubishi 3000GT VR-4","Mitsubishi","Japan","Weird",1991,6,"Front","AWD","Turbo"],
-["Cizeta-Moroder V16T","Cizeta","Italy","Weird",1991,16,"Mid","RWD","NA"],
-["Vector W8","Vector","USA","Weird",1989,8,"Mid","RWD","Turbo"],
-["Lamborghini LM002","Lamborghini","Italy","Weird",1986,12,"Front","AWD","NA"],
-["Hummer H1","AM General","USA","Weird",1992,8,"Front","AWD","NA"],
-["DeLorean DMC-12","DeLorean","UK","Weird",1981,6,"Rear","RWD","NA"],
-["Lancia Delta HF Integrale Evo","Lancia","Italy","Weird",1991,4,"Front","AWD","Turbo"],
-["Ariel Atom","Ariel","UK","Weird",2000,4,"Mid","RWD","NA"],
-["BAC Mono","BAC","UK","Weird",2011,4,"Mid","RWD","NA"],
-["KTM X-Bow","KTM","Austria","Weird",2008,4,"Mid","RWD","Turbo"],
-["Morgan 3 Wheeler","Morgan","UK","Weird",2011,2,"Front","RWD","NA"]
+// name, make, country, body/class, year, cylinders, engine position, drive, intake
+// Rotaries: cylinders = rotors.
+const ROAD = [
+// ---- Japan ----
+["Honda Civic Type R (EK9)","Honda","Japan","Hatchback",1997,4,"Front","FWD","NA"],
+["Honda Civic Type R (FD2)","Honda","Japan","Sedan",2007,4,"Front","FWD","NA"],
+["Honda Civic Type R (FK8)","Honda","Japan","Hatchback",2017,4,"Front","FWD","Turbo"],
+["Honda Integra Type R (DC2)","Honda","Japan","Coupe",1995,4,"Front","FWD","NA"],
+["Honda NSX","Honda","Japan","Coupe",1990,6,"Mid","RWD","NA"],
+["Acura NSX (NC1)","Acura","Japan","Coupe",2016,6,"Mid","AWD","Turbo"],
+["Honda S2000","Honda","Japan","Convertible",1999,4,"Front","RWD","NA"],
+["Honda Beat","Honda","Japan","Convertible",1991,3,"Mid","RWD","NA"],
+["Toyota Supra (A80)","Toyota","Japan","Coupe",1993,6,"Front","RWD","Turbo"],
+["Toyota GR Supra (A90)","Toyota","Japan","Coupe",2019,6,"Front","RWD","Turbo"],
+["Toyota MR2 Turbo (SW20)","Toyota","Japan","Coupe",1989,4,"Mid","RWD","Turbo"],
+["Toyota MR2 Spyder (W30)","Toyota","Japan","Convertible",1999,4,"Mid","RWD","NA"],
+["Toyota Celica GT-Four (ST205)","Toyota","Japan","Coupe",1994,4,"Front","AWD","Turbo"],
+["Toyota Corolla Levin (AE86)","Toyota","Japan","Coupe",1983,4,"Front","RWD","NA"],
+["Toyota 2000GT","Toyota","Japan","Coupe",1967,6,"Front","RWD","NA"],
+["Toyota GR Yaris","Toyota","Japan","Hatchback",2020,3,"Front","AWD","Turbo"],
+["Toyota GR Corolla","Toyota","Japan","Hatchback",2022,3,"Front","AWD","Turbo"],
+["Toyota GR86","Toyota","Japan","Coupe",2021,4,"Front","RWD","NA"],
+["Lexus LFA","Lexus","Japan","Coupe",2010,10,"Front","RWD","NA"],
+["Lexus IS F","Lexus","Japan","Sedan",2007,8,"Front","RWD","NA"],
+["Lexus RC F","Lexus","Japan","Coupe",2014,8,"Front","RWD","NA"],
+["Lexus LC 500","Lexus","Japan","Coupe",2017,8,"Front","RWD","NA"],
+["Mazda MX-5 Miata (NA)","Mazda","Japan","Convertible",1989,4,"Front","RWD","NA"],
+["Mazda MX-5 Miata (ND)","Mazda","Japan","Convertible",2015,4,"Front","RWD","NA"],
+["Mazda RX-7 (SA22C)","Mazda","Japan","Coupe",1978,2,"Front","RWD","NA"],
+["Mazda RX-7 (FC)","Mazda","Japan","Coupe",1985,2,"Front","RWD","Turbo"],
+["Mazda RX-7 (FD)","Mazda","Japan","Coupe",1992,2,"Front","RWD","Turbo"],
+["Mazda RX-8","Mazda","Japan","Coupe",2003,2,"Front","RWD","NA"],
+["Mazda Cosmo 110S","Mazda","Japan","Coupe",1967,2,"Front","RWD","NA"],
+["Eunos Cosmo","Mazda","Japan","Coupe",1990,3,"Front","RWD","Turbo"],
+["Mazdaspeed3","Mazda","Japan","Hatchback",2007,4,"Front","FWD","Turbo"],
+["Autozam AZ-1","Mazda","Japan","Coupe",1992,3,"Mid","RWD","Turbo"],
+["Nissan Skyline 2000GT-R (Hakosuka)","Nissan","Japan","Sedan",1969,6,"Front","RWD","NA"],
+["Nissan Skyline GT-R (R32)","Nissan","Japan","Coupe",1989,6,"Front","AWD","Turbo"],
+["Nissan Skyline GT-R (R33)","Nissan","Japan","Coupe",1995,6,"Front","AWD","Turbo"],
+["Nissan Skyline GT-R (R34)","Nissan","Japan","Coupe",1999,6,"Front","AWD","Turbo"],
+["Nissan GT-R (R35)","Nissan","Japan","Coupe",2007,6,"Front","AWD","Turbo"],
+["Nissan Fairlady Z 240Z","Nissan","Japan","Coupe",1969,6,"Front","RWD","NA"],
+["Nissan 300ZX (Z32)","Nissan","Japan","Coupe",1989,6,"Front","RWD","Turbo"],
+["Nissan 350Z","Nissan","Japan","Coupe",2002,6,"Front","RWD","NA"],
+["Nissan 370Z","Nissan","Japan","Coupe",2008,6,"Front","RWD","NA"],
+["Nissan Z (RZ34)","Nissan","Japan","Coupe",2022,6,"Front","RWD","Turbo"],
+["Nissan Silvia (S15)","Nissan","Japan","Coupe",1999,4,"Front","RWD","Turbo"],
+["Nissan Pulsar GTI-R","Nissan","Japan","Hatchback",1990,4,"Front","AWD","Turbo"],
+["Nissan Figaro","Nissan","Japan","Convertible",1991,4,"Front","RWD","Turbo"],
+["Subaru Impreza 22B STI","Subaru","Japan","Coupe",1998,4,"Front","AWD","Turbo"],
+["Subaru Impreza WRX STI (GDB)","Subaru","Japan","Sedan",2000,4,"Front","AWD","Turbo"],
+["Subaru BRZ","Subaru","Japan","Coupe",2012,4,"Front","RWD","NA"],
+["Subaru SVX","Subaru","Japan","Coupe",1991,6,"Front","AWD","NA"],
+["Mitsubishi Lancer Evolution VI","Mitsubishi","Japan","Sedan",1999,4,"Front","AWD","Turbo"],
+["Mitsubishi Lancer Evolution IX","Mitsubishi","Japan","Sedan",2005,4,"Front","AWD","Turbo"],
+["Mitsubishi Galant VR-4","Mitsubishi","Japan","Sedan",1987,4,"Front","AWD","Turbo"],
+["Mitsubishi Eclipse GSX","Mitsubishi","Japan","Coupe",1990,4,"Front","AWD","Turbo"],
+["Mitsubishi 3000GT VR-4","Mitsubishi","Japan","Coupe",1991,6,"Front","AWD","Turbo"],
+["Suzuki Cappuccino","Suzuki","Japan","Convertible",1991,3,"Front","RWD","Turbo"],
+["Daihatsu Copen","Daihatsu","Japan","Convertible",2002,4,"Front","FWD","Turbo"],
+// ---- Germany ----
+["Porsche 911 Carrera RS 2.7","Porsche","Germany","Coupe",1972,6,"Rear","RWD","NA"],
+["Porsche 911 Turbo (930)","Porsche","Germany","Coupe",1975,6,"Rear","RWD","Turbo"],
+["Porsche 911 Carrera RS (964)","Porsche","Germany","Coupe",1992,6,"Rear","RWD","NA"],
+["Porsche 911 Turbo (993)","Porsche","Germany","Coupe",1995,6,"Rear","AWD","Turbo"],
+["Porsche 911 Turbo (996)","Porsche","Germany","Coupe",2000,6,"Rear","AWD","Turbo"],
+["Porsche 911 GT3 RS (997)","Porsche","Germany","Coupe",2007,6,"Rear","RWD","NA"],
+["Porsche 911 R","Porsche","Germany","Coupe",2016,6,"Rear","RWD","NA"],
+["Porsche 911 GT2 RS (991)","Porsche","Germany","Coupe",2017,6,"Rear","RWD","Turbo"],
+["Porsche 911 GT3 (992)","Porsche","Germany","Coupe",2021,6,"Rear","RWD","NA"],
+["Porsche 959","Porsche","Germany","Coupe",1986,6,"Rear","AWD","Turbo"],
+["Porsche 914","Porsche","Germany","Coupe",1969,4,"Mid","RWD","NA"],
+["Porsche 928","Porsche","Germany","Coupe",1977,8,"Front","RWD","NA"],
+["Porsche 944 Turbo","Porsche","Germany","Coupe",1985,4,"Front","RWD","Turbo"],
+["Porsche 968 Club Sport","Porsche","Germany","Coupe",1993,4,"Front","RWD","NA"],
+["Porsche Boxster (986)","Porsche","Germany","Convertible",1996,6,"Mid","RWD","NA"],
+["Porsche Carrera GT","Porsche","Germany","Convertible",2003,10,"Mid","RWD","NA"],
+["Porsche 918 Spyder","Porsche","Germany","Convertible",2013,8,"Mid","AWD","NA"],
+["Porsche Cayman GT4 (981)","Porsche","Germany","Coupe",2015,6,"Mid","RWD","NA"],
+["Porsche 718 Cayman GT4 RS","Porsche","Germany","Coupe",2022,6,"Mid","RWD","NA"],
+["BMW 3.0 CSL","BMW","Germany","Coupe",1972,6,"Front","RWD","NA"],
+["BMW 2002 Turbo","BMW","Germany","Coupe",1973,4,"Front","RWD","Turbo"],
+["BMW M1","BMW","Germany","Coupe",1978,6,"Mid","RWD","NA"],
+["BMW M3 (E30)","BMW","Germany","Coupe",1986,4,"Front","RWD","NA"],
+["BMW M5 (E34)","BMW","Germany","Sedan",1988,6,"Front","RWD","NA"],
+["BMW Z1","BMW","Germany","Convertible",1989,6,"Front","RWD","NA"],
+["BMW M3 (E36)","BMW","Germany","Coupe",1992,6,"Front","RWD","NA"],
+["BMW M5 (E39)","BMW","Germany","Sedan",1998,8,"Front","RWD","NA"],
+["BMW Z3 M Coupe","BMW","Germany","Coupe",1998,6,"Front","RWD","NA"],
+["BMW M3 (E46)","BMW","Germany","Coupe",2000,6,"Front","RWD","NA"],
+["BMW Z8","BMW","Germany","Convertible",2000,8,"Front","RWD","NA"],
+["BMW M5 (E60)","BMW","Germany","Sedan",2005,10,"Front","RWD","NA"],
+["BMW M3 (E92)","BMW","Germany","Coupe",2007,8,"Front","RWD","NA"],
+["BMW 1M Coupe","BMW","Germany","Coupe",2011,6,"Front","RWD","Turbo"],
+["BMW M3 (F80)","BMW","Germany","Sedan",2014,6,"Front","RWD","Turbo"],
+["BMW M2 (F87)","BMW","Germany","Coupe",2016,6,"Front","RWD","Turbo"],
+["BMW M3 (G80)","BMW","Germany","Sedan",2021,6,"Front","RWD","Turbo"],
+["BMW i8","BMW","Germany","Coupe",2014,3,"Mid","AWD","Turbo"],
+["Mercedes-Benz 300SL Gullwing","Mercedes-Benz","Germany","Coupe",1954,6,"Front","RWD","NA"],
+["Mercedes-Benz 190E 2.5-16 Evo II","Mercedes-Benz","Germany","Sedan",1990,4,"Front","RWD","NA"],
+["Mercedes-Benz 500E","Mercedes-Benz","Germany","Sedan",1990,8,"Front","RWD","NA"],
+["Mercedes-Benz CLK GTR (road)","Mercedes-Benz","Germany","Coupe",1998,12,"Mid","RWD","NA"],
+["Mercedes-Benz SLR McLaren","Mercedes-Benz","Germany","Coupe",2003,8,"Front","RWD","Supercharged"],
+["Mercedes-Benz C63 AMG (W204)","Mercedes-Benz","Germany","Sedan",2008,8,"Front","RWD","NA"],
+["Mercedes-Benz SLS AMG","Mercedes-Benz","Germany","Coupe",2010,8,"Front","RWD","NA"],
+["Mercedes-Benz A45 AMG","Mercedes-Benz","Germany","Hatchback",2013,4,"Front","AWD","Turbo"],
+["Mercedes-AMG GT R","Mercedes-Benz","Germany","Coupe",2016,8,"Front","RWD","Turbo"],
+["Mercedes-AMG One","Mercedes-Benz","Germany","Coupe",2022,6,"Mid","AWD","Turbo"],
+["Audi Sport Quattro","Audi","Germany","Coupe",1984,5,"Front","AWD","Turbo"],
+["Audi Quattro","Audi","Germany","Coupe",1980,5,"Front","AWD","Turbo"],
+["Audi RS2 Avant","Audi","Germany","Wagon",1994,5,"Front","AWD","Turbo"],
+["Audi RS4 Avant (B5)","Audi","Germany","Wagon",1999,6,"Front","AWD","Turbo"],
+["Audi RS6 Avant (C5)","Audi","Germany","Wagon",2002,8,"Front","AWD","Turbo"],
+["Audi RS6 Avant (C8)","Audi","Germany","Wagon",2020,8,"Front","AWD","Turbo"],
+["Audi TT RS (8J)","Audi","Germany","Coupe",2009,5,"Front","AWD","Turbo"],
+["Audi RS3 (8V)","Audi","Germany","Hatchback",2015,5,"Front","AWD","Turbo"],
+["Audi R8 (V8)","Audi","Germany","Coupe",2006,8,"Mid","AWD","NA"],
+["Audi R8 (V10)","Audi","Germany","Coupe",2009,10,"Mid","AWD","NA"],
+["Volkswagen Golf GTI (Mk1)","Volkswagen","Germany","Hatchback",1976,4,"Front","FWD","NA"],
+["Volkswagen Golf G60 Rallye","Volkswagen","Germany","Hatchback",1989,4,"Front","AWD","Supercharged"],
+["Volkswagen Corrado VR6","Volkswagen","Germany","Coupe",1991,6,"Front","FWD","NA"],
+["Volkswagen Golf R32 (Mk4)","Volkswagen","Germany","Hatchback",2002,6,"Front","AWD","NA"],
+["Volkswagen Golf R (Mk7)","Volkswagen","Germany","Hatchback",2014,4,"Front","AWD","Turbo"],
+["Volkswagen Passat W8","Volkswagen","Germany","Sedan",2001,8,"Front","AWD","NA"],
+["Volkswagen XL1","Volkswagen","Germany","Coupe",2013,2,"Rear","RWD","Turbo"],
+["Volkswagen Beetle (Type 1)","Volkswagen","Germany","Sedan",1938,4,"Rear","RWD","NA"],
+["Opel Calibra Turbo 4x4","Opel","Germany","Coupe",1992,4,"Front","AWD","Turbo"],
+["Smart Roadster Brabus","Smart","Germany","Coupe",2003,3,"Mid","RWD","Turbo"],
+["Smart Fortwo (W450)","Smart","Germany","Microcar",1998,3,"Rear","RWD","Turbo"],
+["Gumpert Apollo","Gumpert","Germany","Coupe",2005,8,"Mid","RWD","Turbo"],
+["BMW Isetta","BMW","Germany","Microcar",1955,1,"Rear","RWD","NA"],
+["Messerschmitt KR200","Messerschmitt","Germany","Microcar",1955,1,"Rear","RWD","NA"],
+["Trabant 601","Trabant","Germany","Sedan",1964,2,"Front","FWD","NA"],
+// ---- Italy ----
+["Ferrari 250 GTO","Ferrari","Italy","Coupe",1962,12,"Front","RWD","NA"],
+["Ferrari 365 GTB/4 Daytona","Ferrari","Italy","Coupe",1968,12,"Front","RWD","NA"],
+["Ferrari Dino 246 GT","Ferrari","Italy","Coupe",1969,6,"Mid","RWD","NA"],
+["Ferrari 308 GTB","Ferrari","Italy","Coupe",1975,8,"Mid","RWD","NA"],
+["Ferrari 288 GTO","Ferrari","Italy","Coupe",1984,8,"Mid","RWD","Turbo"],
+["Ferrari Testarossa","Ferrari","Italy","Coupe",1984,12,"Mid","RWD","NA"],
+["Ferrari F40","Ferrari","Italy","Coupe",1987,8,"Mid","RWD","Turbo"],
+["Ferrari 355","Ferrari","Italy","Coupe",1994,8,"Mid","RWD","NA"],
+["Ferrari F50","Ferrari","Italy","Convertible",1995,12,"Mid","RWD","NA"],
+["Ferrari 550 Maranello","Ferrari","Italy","Coupe",1996,12,"Front","RWD","NA"],
+["Ferrari 360 Modena","Ferrari","Italy","Coupe",1999,8,"Mid","RWD","NA"],
+["Ferrari Enzo","Ferrari","Italy","Coupe",2002,12,"Mid","RWD","NA"],
+["Ferrari F430","Ferrari","Italy","Coupe",2004,8,"Mid","RWD","NA"],
+["Ferrari 599 GTB Fiorano","Ferrari","Italy","Coupe",2006,12,"Front","RWD","NA"],
+["Ferrari 458 Italia","Ferrari","Italy","Coupe",2009,8,"Mid","RWD","NA"],
+["Ferrari F12berlinetta","Ferrari","Italy","Coupe",2012,12,"Front","RWD","NA"],
+["Ferrari LaFerrari","Ferrari","Italy","Coupe",2013,12,"Mid","RWD","NA"],
+["Ferrari 488 GTB","Ferrari","Italy","Coupe",2015,8,"Mid","RWD","Turbo"],
+["Ferrari 812 Superfast","Ferrari","Italy","Coupe",2017,12,"Front","RWD","NA"],
+["Ferrari SF90 Stradale","Ferrari","Italy","Coupe",2019,8,"Mid","AWD","Turbo"],
+["Ferrari 296 GTB","Ferrari","Italy","Coupe",2022,6,"Mid","RWD","Turbo"],
+["Lamborghini Miura","Lamborghini","Italy","Coupe",1966,12,"Mid","RWD","NA"],
+["Lamborghini Countach","Lamborghini","Italy","Coupe",1974,12,"Mid","RWD","NA"],
+["Lamborghini Diablo","Lamborghini","Italy","Coupe",1990,12,"Mid","RWD","NA"],
+["Lamborghini Murcielago","Lamborghini","Italy","Coupe",2001,12,"Mid","AWD","NA"],
+["Lamborghini Gallardo","Lamborghini","Italy","Coupe",2003,10,"Mid","AWD","NA"],
+["Lamborghini Aventador","Lamborghini","Italy","Coupe",2011,12,"Mid","AWD","NA"],
+["Lamborghini Veneno","Lamborghini","Italy","Coupe",2013,12,"Mid","AWD","NA"],
+["Lamborghini Huracan","Lamborghini","Italy","Coupe",2014,10,"Mid","AWD","NA"],
+["Lamborghini Huracan STO","Lamborghini","Italy","Coupe",2020,10,"Mid","RWD","NA"],
+["Lamborghini Revuelto","Lamborghini","Italy","Coupe",2023,12,"Mid","AWD","NA"],
+["Maserati Biturbo","Maserati","Italy","Coupe",1982,6,"Front","RWD","Turbo"],
+["Maserati MC12","Maserati","Italy","Coupe",2004,12,"Mid","RWD","NA"],
+["Maserati GranTurismo MC Stradale","Maserati","Italy","Coupe",2010,8,"Front","RWD","NA"],
+["Maserati MC20","Maserati","Italy","Coupe",2022,6,"Mid","RWD","Turbo"],
+["Alfa Romeo 33 Stradale","Alfa Romeo","Italy","Coupe",1967,8,"Mid","RWD","NA"],
+["Alfa Romeo Montreal","Alfa Romeo","Italy","Coupe",1970,8,"Front","RWD","NA"],
+["Alfa Romeo SZ","Alfa Romeo","Italy","Coupe",1989,6,"Front","RWD","NA"],
+["Alfa Romeo 8C Competizione","Alfa Romeo","Italy","Coupe",2007,8,"Front","RWD","NA"],
+["Alfa Romeo 4C","Alfa Romeo","Italy","Coupe",2013,4,"Mid","RWD","Turbo"],
+["Alfa Romeo Giulia Quadrifoglio","Alfa Romeo","Italy","Sedan",2016,6,"Front","RWD","Turbo"],
+["Lancia Stratos","Lancia","Italy","Coupe",1973,6,"Mid","RWD","NA"],
+["Lancia 037 Stradale","Lancia","Italy","Coupe",1982,4,"Mid","RWD","Supercharged"],
+["Lancia Delta HF Integrale Evo","Lancia","Italy","Hatchback",1991,4,"Front","AWD","Turbo"],
+["De Tomaso Pantera","De Tomaso","Italy","Coupe",1971,8,"Mid","RWD","NA"],
+["Fiat X1/9","Fiat","Italy","Convertible",1972,4,"Mid","RWD","NA"],
+["Pagani Zonda C12","Pagani","Italy","Coupe",1999,12,"Mid","RWD","NA"],
+["Pagani Huayra","Pagani","Italy","Coupe",2012,12,"Mid","RWD","Turbo"],
+["Pagani Utopia","Pagani","Italy","Coupe",2022,12,"Mid","RWD","Turbo"],
+["Cizeta-Moroder V16T","Cizeta","Italy","Coupe",1991,16,"Mid","RWD","NA"],
+// ---- UK ----
+["AC Cobra","AC","UK","Convertible",1962,8,"Front","RWD","NA"],
+["Jaguar E-Type","Jaguar","UK","Convertible",1961,6,"Front","RWD","NA"],
+["Jaguar XJ220","Jaguar","UK","Coupe",1992,6,"Mid","RWD","Turbo"],
+["Jaguar XFR-S","Jaguar","UK","Sedan",2013,8,"Front","RWD","Supercharged"],
+["Jaguar F-Type R","Jaguar","UK","Coupe",2014,8,"Front","RWD","Supercharged"],
+["Aston Martin DB5","Aston Martin","UK","Coupe",1963,6,"Front","RWD","NA"],
+["Aston Martin V8 Vantage (1977)","Aston Martin","UK","Coupe",1977,8,"Front","RWD","NA"],
+["Aston Martin Vanquish (2001)","Aston Martin","UK","Coupe",2001,12,"Front","RWD","NA"],
+["Aston Martin V12 Vantage","Aston Martin","UK","Coupe",2009,12,"Front","RWD","NA"],
+["Aston Martin One-77","Aston Martin","UK","Coupe",2009,12,"Front","RWD","NA"],
+["Aston Martin Cygnet","Aston Martin","UK","Hatchback",2011,4,"Front","FWD","NA"],
+["Aston Martin DB11","Aston Martin","UK","Coupe",2016,12,"Front","RWD","Turbo"],
+["Aston Martin Vantage (2018)","Aston Martin","UK","Coupe",2018,8,"Front","RWD","Turbo"],
+["Aston Martin DBS Superleggera","Aston Martin","UK","Coupe",2018,12,"Front","RWD","Turbo"],
+["Aston Martin Valkyrie","Aston Martin","UK","Coupe",2021,12,"Mid","RWD","NA"],
+["McLaren F1","McLaren","UK","Coupe",1992,12,"Mid","RWD","NA"],
+["McLaren 12C","McLaren","UK","Coupe",2011,8,"Mid","RWD","Turbo"],
+["McLaren P1","McLaren","UK","Coupe",2013,8,"Mid","RWD","Turbo"],
+["McLaren 570S","McLaren","UK","Coupe",2015,8,"Mid","RWD","Turbo"],
+["McLaren 720S","McLaren","UK","Coupe",2017,8,"Mid","RWD","Turbo"],
+["McLaren Senna","McLaren","UK","Coupe",2018,8,"Mid","RWD","Turbo"],
+["McLaren 765LT","McLaren","UK","Coupe",2020,8,"Mid","RWD","Turbo"],
+["McLaren Speedtail","McLaren","UK","Coupe",2020,8,"Mid","RWD","Turbo"],
+["McLaren Artura","McLaren","UK","Coupe",2021,6,"Mid","RWD","Turbo"],
+["Lotus Seven","Lotus","UK","Convertible",1957,4,"Front","RWD","NA"],
+["Lotus Europa","Lotus","UK","Coupe",1966,4,"Mid","RWD","NA"],
+["Lotus Elan (M100)","Lotus","UK","Convertible",1989,4,"Front","FWD","Turbo"],
+["Lotus Carlton","Vauxhall","UK","Sedan",1990,6,"Front","RWD","Turbo"],
+["Lotus Elise (S1)","Lotus","UK","Convertible",1996,4,"Mid","RWD","NA"],
+["Lotus Esprit V8","Lotus","UK","Coupe",1996,8,"Mid","RWD","Turbo"],
+["Lotus Exige S","Lotus","UK","Coupe",2006,4,"Mid","RWD","Supercharged"],
+["Lotus 2-Eleven","Lotus","UK","Convertible",2007,4,"Mid","RWD","Supercharged"],
+["Lotus Evora GT430","Lotus","UK","Coupe",2017,6,"Mid","RWD","Supercharged"],
+["Lotus Emira","Lotus","UK","Coupe",2021,6,"Mid","RWD","Supercharged"],
+["TVR Griffith","TVR","UK","Convertible",1991,8,"Front","RWD","NA"],
+["TVR Cerbera","TVR","UK","Coupe",1996,8,"Front","RWD","NA"],
+["TVR Sagaris","TVR","UK","Coupe",2005,6,"Front","RWD","NA"],
+["Noble M12 GTO","Noble","UK","Coupe",2000,6,"Mid","RWD","Turbo"],
+["Ariel Atom","Ariel","UK","Convertible",2000,4,"Mid","RWD","NA"],
+["BAC Mono","BAC","UK","Convertible",2011,4,"Mid","RWD","NA"],
+["Caterham Seven 620R","Caterham","UK","Convertible",2013,4,"Front","RWD","Supercharged"],
+["Morgan Plus 8","Morgan","UK","Convertible",1968,8,"Front","RWD","NA"],
+["Morgan Aero 8","Morgan","UK","Convertible",2001,8,"Front","RWD","NA"],
+["Morgan 3 Wheeler","Morgan","UK","Convertible",2011,2,"Front","RWD","NA"],
+["Jensen Interceptor","Jensen","UK","Coupe",1966,8,"Front","RWD","NA"],
+["Bentley Continental GT","Bentley","UK","Coupe",2003,12,"Front","AWD","Turbo"],
+["Vauxhall VX220 Turbo","Vauxhall","UK","Convertible",2003,4,"Mid","RWD","Turbo"],
+["MG ZT 260","MG","UK","Sedan",2003,8,"Front","RWD","NA"],
+["Mini Cooper S (1963)","Mini","UK","Hatchback",1963,4,"Front","FWD","NA"],
+["Mini Cooper S (R53)","Mini","UK","Hatchback",2002,4,"Front","FWD","Supercharged"],
+["Mini John Cooper Works GP","Mini","UK","Hatchback",2020,4,"Front","FWD","Turbo"],
+["DeLorean DMC-12","DeLorean","UK","Coupe",1981,6,"Rear","RWD","NA"],
+["Reliant Robin","Reliant","UK","Microcar",1973,4,"Front","RWD","NA"],
+["Peel P50","Peel","UK","Microcar",1962,1,"Rear","RWD","NA"],
+// ---- France ----
+["Alpine A110 (1971)","Alpine","France","Coupe",1971,4,"Rear","RWD","NA"],
+["Alpine A310 V6","Alpine","France","Coupe",1976,6,"Rear","RWD","NA"],
+["Alpine A110 (2017)","Alpine","France","Coupe",2017,4,"Mid","RWD","Turbo"],
+["Renault 5 Turbo","Renault","France","Hatchback",1980,4,"Mid","RWD","Turbo"],
+["Renault Clio Williams","Renault","France","Hatchback",1993,4,"Front","FWD","NA"],
+["Renault Espace F1","Renault","France","Minivan",1995,10,"Mid","RWD","NA"],
+["Renault Sport Spider","Renault","France","Convertible",1996,4,"Mid","RWD","NA"],
+["Renault Clio V6","Renault","France","Hatchback",2001,6,"Mid","RWD","NA"],
+["Renault Megane R.S. 275 Trophy-R","Renault","France","Hatchback",2014,4,"Front","FWD","Turbo"],
+["Peugeot 205 GTI","Peugeot","France","Hatchback",1984,4,"Front","FWD","NA"],
+["Peugeot RCZ R","Peugeot","France","Coupe",2014,4,"Front","FWD","Turbo"],
+["Citroen DS","Citroen","France","Sedan",1955,4,"Front","FWD","NA"],
+["Citroen 2CV","Citroen","France","Sedan",1948,2,"Front","FWD","NA"],
+["Citroen Mehari","Citroen","France","Convertible",1968,2,"Front","FWD","NA"],
+["Citroen SM","Citroen","France","Coupe",1970,6,"Front","FWD","NA"],
+["Matra Bagheera","Matra","France","Coupe",1973,4,"Mid","RWD","NA"],
+["Matra Murena","Matra","France","Coupe",1980,4,"Mid","RWD","NA"],
+["Bugatti Veyron","Bugatti","France","Coupe",2005,16,"Mid","AWD","Turbo"],
+["Bugatti Chiron","Bugatti","France","Coupe",2016,16,"Mid","AWD","Turbo"],
+// ---- USA ----
+["Chevrolet Corvette C1","Chevrolet","USA","Convertible",1953,6,"Front","RWD","NA"],
+["Chevrolet Corvette Sting Ray (C2)","Chevrolet","USA","Coupe",1963,8,"Front","RWD","NA"],
+["Chevrolet Corvair Monza","Chevrolet","USA","Coupe",1960,6,"Rear","RWD","NA"],
+["Chevrolet Camaro Z28 (1967)","Chevrolet","USA","Coupe",1967,8,"Front","RWD","NA"],
+["Chevrolet Chevelle SS 454","Chevrolet","USA","Coupe",1970,8,"Front","RWD","NA"],
+["Chevrolet El Camino SS 454","Chevrolet","USA","Pickup",1970,8,"Front","RWD","NA"],
+["Chevrolet Corvette ZR-1 (C4)","Chevrolet","USA","Coupe",1990,8,"Front","RWD","NA"],
+["Chevrolet Impala SS (1994)","Chevrolet","USA","Sedan",1994,8,"Front","RWD","NA"],
+["Chevrolet Corvette Z06 (C5)","Chevrolet","USA","Coupe",2001,8,"Front","RWD","NA"],
+["Chevrolet SSR","Chevrolet","USA","Pickup",2003,8,"Front","RWD","NA"],
+["Chevrolet Cobalt SS Supercharged","Chevrolet","USA","Coupe",2005,4,"Front","FWD","Supercharged"],
+["Chevrolet Corvette Z06 (C6)","Chevrolet","USA","Coupe",2006,8,"Front","RWD","NA"],
+["Chevrolet Corvette ZR1 (C6)","Chevrolet","USA","Coupe",2009,8,"Front","RWD","Supercharged"],
+["Chevrolet Camaro ZL1 (2012)","Chevrolet","USA","Coupe",2012,8,"Front","RWD","Supercharged"],
+["Chevrolet Corvette Z06 (C7)","Chevrolet","USA","Coupe",2015,8,"Front","RWD","Supercharged"],
+["Chevrolet Camaro ZL1 1LE","Chevrolet","USA","Coupe",2017,8,"Front","RWD","Supercharged"],
+["Chevrolet Corvette ZR1 (C7)","Chevrolet","USA","Coupe",2019,8,"Front","RWD","Supercharged"],
+["Chevrolet Corvette Stingray (C8)","Chevrolet","USA","Coupe",2020,8,"Mid","RWD","NA"],
+["Chevrolet Corvette Z06 (C8)","Chevrolet","USA","Coupe",2023,8,"Mid","RWD","NA"],
+["Chevrolet Corvette ZR1 (C8)","Chevrolet","USA","Coupe",2025,8,"Mid","RWD","Turbo"],
+["Ford Shelby Cobra 427","Shelby","USA","Convertible",1965,8,"Front","RWD","NA"],
+["Ford GT40","Ford","USA","Coupe",1964,8,"Mid","RWD","NA"],
+["Ford Mustang Boss 429","Ford","USA","Coupe",1969,8,"Front","RWD","NA"],
+["Ford Mustang SVO","Ford","USA","Coupe",1984,4,"Front","RWD","Turbo"],
+["Ford Sierra RS500 Cosworth","Ford","USA","Sedan",1987,4,"Front","RWD","Turbo"],
+["Ford Escort RS Cosworth","Ford","USA","Hatchback",1992,4,"Front","AWD","Turbo"],
+["Ford F-150 SVT Lightning (1993)","Ford","USA","Pickup",1993,8,"Front","RWD","NA"],
+["Ford F-150 SVT Lightning (1999)","Ford","USA","Pickup",1999,8,"Front","RWD","Supercharged"],
+["Ford Mustang SVT Cobra R (2000)","Ford","USA","Coupe",2000,8,"Front","RWD","NA"],
+["Ford Focus RS (Mk1)","Ford","USA","Hatchback",2002,4,"Front","FWD","Turbo"],
+["Ford Mustang GT (S197)","Ford","USA","Coupe",2005,8,"Front","RWD","NA"],
+["Ford GT (2005)","Ford","USA","Coupe",2005,8,"Mid","RWD","Supercharged"],
+["Ford Mustang Shelby GT500 (2007)","Ford","USA","Coupe",2007,8,"Front","RWD","Supercharged"],
+["Ford Fiesta ST (Mk7)","Ford","USA","Hatchback",2013,4,"Front","FWD","Turbo"],
+["Ford Mustang Shelby GT350","Ford","USA","Coupe",2015,8,"Front","RWD","NA"],
+["Ford Focus RS (Mk3)","Ford","USA","Hatchback",2016,4,"Front","AWD","Turbo"],
+["Ford GT (2017)","Ford","USA","Coupe",2017,6,"Mid","RWD","Turbo"],
+["Ford Mustang Shelby GT500 (2020)","Ford","USA","Coupe",2020,8,"Front","RWD","Supercharged"],
+["Ford RS200","Ford","USA","Coupe",1985,4,"Mid","AWD","Turbo"],
+["Dodge Charger R/T (1969)","Dodge","USA","Coupe",1969,8,"Front","RWD","NA"],
+["Dodge Charger Daytona","Dodge","USA","Coupe",1969,8,"Front","RWD","NA"],
+["Plymouth Hemi Cuda","Plymouth","USA","Coupe",1970,8,"Front","RWD","NA"],
+["Plymouth Superbird","Plymouth","USA","Coupe",1970,8,"Front","RWD","NA"],
+["Dodge Omni GLH","Dodge","USA","Hatchback",1984,4,"Front","FWD","Turbo"],
+["Dodge Viper RT/10","Dodge","USA","Convertible",1992,10,"Front","RWD","NA"],
+["Chrysler Prowler","Chrysler","USA","Convertible",1997,6,"Front","RWD","NA"],
+["Dodge Neon SRT-4","Dodge","USA","Sedan",2003,4,"Front","FWD","Turbo"],
+["Dodge Ram SRT-10","Dodge","USA","Pickup",2004,10,"Front","RWD","NA"],
+["Chrysler 300C SRT8","Chrysler","USA","Sedan",2005,8,"Front","RWD","NA"],
+["Dodge Viper ACR","Dodge","USA","Coupe",2008,10,"Front","RWD","NA"],
+["Dodge Charger SRT Hellcat","Dodge","USA","Sedan",2015,8,"Front","RWD","Supercharged"],
+["Dodge Challenger SRT Demon","Dodge","USA","Coupe",2018,8,"Front","RWD","Supercharged"],
+["Pontiac GTO (1964)","Pontiac","USA","Coupe",1964,8,"Front","RWD","NA"],
+["Pontiac Firebird Trans Am (1977)","Pontiac","USA","Coupe",1977,8,"Front","RWD","NA"],
+["Pontiac Fiero GT","Pontiac","USA","Coupe",1985,6,"Mid","RWD","NA"],
+["Pontiac Solstice GXP","Pontiac","USA","Convertible",2007,4,"Front","RWD","Turbo"],
+["Pontiac G8 GXP","Pontiac","USA","Sedan",2008,8,"Front","RWD","NA"],
+["Buick Grand National GNX","Buick","USA","Coupe",1987,6,"Front","RWD","Turbo"],
+["Cadillac CTS-V (2004)","Cadillac","USA","Sedan",2004,8,"Front","RWD","NA"],
+["Cadillac CTS-V (2009)","Cadillac","USA","Sedan",2009,8,"Front","RWD","Supercharged"],
+["Cadillac CT5-V Blackwing","Cadillac","USA","Sedan",2022,8,"Front","RWD","Supercharged"],
+["AMC Gremlin","AMC","USA","Hatchback",1970,6,"Front","RWD","NA"],
+["AMC Pacer","AMC","USA","Hatchback",1975,6,"Front","RWD","NA"],
+["Tucker 48","Tucker","USA","Sedan",1948,6,"Rear","RWD","NA"],
+["Vector W8","Vector","USA","Coupe",1989,8,"Mid","RWD","Turbo"],
+["Saleen S7","Saleen","USA","Coupe",2000,8,"Mid","RWD","NA"],
+["Mosler MT900","Mosler","USA","Coupe",2001,8,"Mid","RWD","NA"],
+["SSC Ultimate Aero","SSC","USA","Coupe",2006,8,"Mid","RWD","Turbo"],
+["Hennessey Venom GT","Hennessey","USA","Coupe",2010,8,"Mid","RWD","Turbo"],
+["SSC Tuatara","SSC","USA","Coupe",2019,8,"Mid","RWD","Turbo"],
+["Hennessey Venom F5","Hennessey","USA","Coupe",2020,8,"Mid","RWD","Turbo"],
+// ---- Sweden / others ----
+["Volvo P1800","Volvo","Sweden","Coupe",1961,4,"Front","RWD","NA"],
+["Volvo 850 T-5R","Volvo","Sweden","Wagon",1995,5,"Front","FWD","Turbo"],
+["Volvo S60 R","Volvo","Sweden","Sedan",2003,5,"Front","AWD","Turbo"],
+["Saab 900 Turbo","Saab","Sweden","Hatchback",1978,4,"Front","FWD","Turbo"],
+["Saab 9-3 Viggen","Saab","Sweden","Hatchback",1999,4,"Front","FWD","Turbo"],
+["Koenigsegg CC8S","Koenigsegg","Sweden","Coupe",2002,8,"Mid","RWD","Supercharged"],
+["Koenigsegg CCX","Koenigsegg","Sweden","Coupe",2006,8,"Mid","RWD","Supercharged"],
+["Koenigsegg Agera RS","Koenigsegg","Sweden","Coupe",2015,8,"Mid","RWD","Turbo"],
+["Koenigsegg Regera","Koenigsegg","Sweden","Coupe",2015,8,"Mid","RWD","Turbo"],
+["Koenigsegg Jesko","Koenigsegg","Sweden","Coupe",2020,8,"Mid","RWD","Turbo"],
+["Spyker C8","Spyker","Netherlands","Coupe",2000,8,"Mid","RWD","NA"],
+["KTM X-Bow","KTM","Austria","Convertible",2008,4,"Mid","RWD","Turbo"],
+["Skoda 130 RS","Skoda","Czechia","Coupe",1975,4,"Rear","RWD","NA"],
+["Hyundai Veloster N","Hyundai","South Korea","Hatchback",2018,4,"Front","FWD","Turbo"],
+["Hyundai Elantra N","Hyundai","South Korea","Sedan",2021,4,"Front","FWD","Turbo"],
+["Kia Stinger GT","Kia","South Korea","Sedan",2017,6,"Front","RWD","Turbo"],
+["Holden Monaro CV8","Holden","Australia","Coupe",2001,8,"Front","RWD","NA"],
+["HSV Maloo GTSR W1","Holden","Australia","Pickup",2017,8,"Front","RWD","Supercharged"]
 ].map(r=>({name:r[0],make:r[1],country:r[2],type:r[3],year:r[4],cyl:r[5],pos:r[6],drive:r[7],asp:r[8]}));
 
+const RACE = [
+// ---- Prototypes ----
+["Jaguar XJR-12","Jaguar","UK","Prototype",1990,12,"Mid","RWD","NA"],
+["Mercedes-Benz C11","Mercedes-Benz","Germany","Prototype",1990,8,"Mid","RWD","Turbo"],
+["Nissan R90CK","Nissan","Japan","Prototype",1990,8,"Mid","RWD","Turbo"],
+["Peugeot 905","Peugeot","France","Prototype",1990,10,"Mid","RWD","NA"],
+["Mazda 787B","Mazda","Japan","Prototype",1991,4,"Mid","RWD","NA"],
+["Jaguar XJR-14","Jaguar","UK","Prototype",1991,8,"Mid","RWD","NA"],
+["Toyota TS010","Toyota","Japan","Prototype",1992,10,"Mid","RWD","NA"],
+["Ferrari 333 SP","Ferrari","Italy","Prototype",1994,12,"Mid","RWD","NA"],
+["Porsche WSC-95","Porsche","Germany","Prototype",1995,6,"Mid","RWD","Turbo"],
+["Riley & Scott Mk III","Riley & Scott","USA","Prototype",1997,8,"Mid","RWD","NA"],
+["Toyota GT-One TS020","Toyota","Japan","Prototype",1998,8,"Mid","RWD","Turbo"],
+["BMW V12 LMR","BMW","Germany","Prototype",1999,12,"Mid","RWD","NA"],
+["Mercedes-Benz CLR","Mercedes-Benz","Germany","Prototype",1999,8,"Mid","RWD","NA"],
+["Panoz LMP-1 Roadster-S","Panoz","USA","Prototype",1999,8,"Mid","RWD","NA"],
+["Audi R8 LMP900","Audi","Germany","Prototype",2000,8,"Mid","RWD","Turbo"],
+["Cadillac Northstar LMP","Cadillac","USA","Prototype",2000,8,"Mid","RWD","Turbo"],
+["Bentley EXP Speed 8","Bentley","UK","Prototype",2001,8,"Mid","RWD","Turbo"],
+["Pescarolo 01","Pescarolo","France","Prototype",2005,10,"Mid","RWD","NA"],
+["Porsche RS Spyder","Porsche","Germany","Prototype",2005,8,"Mid","RWD","NA"],
+["Audi R10 TDI","Audi","Germany","Prototype",2006,12,"Mid","RWD","Turbo"],
+["Acura ARX-01","Acura","Japan","Prototype",2007,8,"Mid","RWD","NA"],
+["Peugeot 908 HDi FAP","Peugeot","France","Prototype",2007,12,"Mid","RWD","Turbo"],
+["Audi R15 TDI","Audi","Germany","Prototype",2009,10,"Mid","RWD","Turbo"],
+["Lola-Aston Martin B09/60","Aston Martin","UK","Prototype",2009,12,"Mid","RWD","NA"],
+["Audi R18 TDI","Audi","Germany","Prototype",2011,6,"Mid","RWD","Turbo"],
+["Audi R18 e-tron quattro","Audi","Germany","Prototype",2012,6,"Mid","AWD","Turbo"],
+["Nissan DeltaWing","Nissan","Japan","Prototype",2012,4,"Mid","RWD","Turbo"],
+["Toyota TS030 Hybrid","Toyota","Japan","Prototype",2012,8,"Mid","RWD","NA"],
+["Toyota TS040 Hybrid","Toyota","Japan","Prototype",2014,8,"Mid","AWD","NA"],
+["Porsche 919 Hybrid","Porsche","Germany","Prototype",2014,4,"Mid","AWD","Turbo"],
+["Nissan GT-R LM Nismo","Nissan","Japan","Prototype",2015,6,"Front","FWD","Turbo"],
+["Oreca 07","Oreca","France","Prototype",2016,8,"Mid","RWD","NA"],
+["Toyota TS050 Hybrid","Toyota","Japan","Prototype",2016,6,"Mid","AWD","Turbo"],
+["Cadillac DPi-V.R","Cadillac","USA","Prototype",2017,8,"Mid","RWD","NA"],
+["Mazda RT24-P","Mazda","Japan","Prototype",2017,4,"Mid","RWD","Turbo"],
+["Dallara P217","Dallara","Italy","Prototype",2017,8,"Mid","RWD","NA"],
+["Ligier JS P217","Ligier","France","Prototype",2017,8,"Mid","RWD","NA"],
+["Acura ARX-05","Acura","Japan","Prototype",2018,6,"Mid","RWD","Turbo"],
+["Rebellion R-13","Rebellion","Switzerland","Prototype",2018,8,"Mid","RWD","NA"],
+["Toyota GR010 Hybrid","Toyota","Japan","Prototype",2021,6,"Mid","AWD","Turbo"],
+["Glickenhaus SCG 007 LMH","Glickenhaus","USA","Prototype",2021,8,"Mid","RWD","Turbo"],
+["Peugeot 9X8","Peugeot","France","Prototype",2022,6,"Mid","AWD","Turbo"],
+["Ferrari 499P","Ferrari","Italy","Prototype",2023,6,"Mid","AWD","Turbo"],
+["Porsche 963","Porsche","Germany","Prototype",2023,8,"Mid","RWD","Turbo"],
+["Cadillac V-Series.R","Cadillac","USA","Prototype",2023,8,"Mid","RWD","NA"],
+["BMW M Hybrid V8","BMW","Germany","Prototype",2023,8,"Mid","RWD","Turbo"],
+["Alpine A424","Alpine","France","Prototype",2024,6,"Mid","RWD","Turbo"],
+["Lamborghini SC63","Lamborghini","Italy","Prototype",2024,8,"Mid","RWD","Turbo"],
+// ---- GT1 / GT2 / GTE / GT500 ----
+["Porsche 911 GT2 (993)","Porsche","Germany","GT",1995,6,"Rear","RWD","Turbo"],
+["McLaren F1 GTR","McLaren","UK","GT",1995,12,"Mid","RWD","NA"],
+["Dodge Viper GTS-R","Dodge","USA","GT",1996,10,"Front","RWD","NA"],
+["Porsche 911 GT1","Porsche","Germany","GT",1996,6,"Mid","RWD","Turbo"],
+["Lotus Esprit GT1","Lotus","UK","GT",1996,8,"Mid","RWD","Turbo"],
+["Mercedes-Benz CLK GTR","Mercedes-Benz","Germany","GT",1997,12,"Mid","RWD","NA"],
+["Nissan R390 GT1","Nissan","Japan","GT",1997,8,"Mid","RWD","Turbo"],
+["Panoz Esperante GTR-1","Panoz","USA","GT",1997,8,"Front","RWD","NA"],
+["Porsche 911 GT1-98","Porsche","Germany","GT",1998,6,"Mid","RWD","Turbo"],
+["Chevrolet Corvette C5-R","Chevrolet","USA","GT",1999,8,"Front","RWD","NA"],
+["Saleen S7-R","Saleen","USA","GT",2000,8,"Mid","RWD","NA"],
+["Ferrari 360 Modena N-GT","Ferrari","Italy","GT",2001,8,"Mid","RWD","NA"],
+["BMW M3 GTR (E46)","BMW","Germany","GT",2001,8,"Front","RWD","NA"],
+["Ferrari 550 Maranello GTS","Ferrari","Italy","GT",2002,12,"Front","RWD","NA"],
+["Maserati MC12 GT1","Maserati","Italy","GT",2004,12,"Mid","RWD","NA"],
+["Ferrari 575 GTC","Ferrari","Italy","GT",2004,12,"Front","RWD","NA"],
+["Chevrolet Corvette C6.R","Chevrolet","USA","GT",2005,8,"Front","RWD","NA"],
+["Aston Martin DBR9","Aston Martin","UK","GT",2005,12,"Front","RWD","NA"],
+["Ferrari F430 GT2","Ferrari","Italy","GT",2006,8,"Mid","RWD","NA"],
+["Porsche 911 GT3 RSR (997)","Porsche","Germany","GT",2007,6,"Rear","RWD","NA"],
+["BMW M3 GT2 (E92)","BMW","Germany","GT",2009,8,"Front","RWD","NA"],
+["BMW Z4 GTE","BMW","Germany","GT",2012,8,"Front","RWD","NA"],
+["Porsche 911 RSR (991)","Porsche","Germany","GT",2013,6,"Rear","RWD","NA"],
+["Honda NSX-GT","Honda","Japan","GT",2014,4,"Mid","RWD","Turbo"],
+["Nissan GT-R GT500","Nissan","Japan","GT",2014,4,"Front","RWD","Turbo"],
+["Chevrolet Corvette C7.R","Chevrolet","USA","GT",2014,8,"Front","RWD","NA"],
+["Ferrari 488 GTE","Ferrari","Italy","GT",2016,8,"Mid","RWD","Turbo"],
+["Ford GT GTE","Ford","USA","GT",2016,6,"Mid","RWD","Turbo"],
+["Porsche 911 RSR (2017)","Porsche","Germany","GT",2017,6,"Mid","RWD","NA"],
+["BMW M8 GTE","BMW","Germany","GT",2018,8,"Front","RWD","Turbo"],
+["Chevrolet Corvette C8.R","Chevrolet","USA","GT",2020,8,"Mid","RWD","NA"],
+["Toyota GR Supra GT500","Toyota","Japan","GT",2020,4,"Front","RWD","Turbo"],
+// ---- GT3 ----
+["Mosler MT900R","Mosler","USA","GT3",2006,8,"Mid","RWD","NA"],
+["Viper GT3-R","Dodge","USA","GT3",2011,10,"Front","RWD","NA"],
+["Chevrolet Corvette Z06.R GT3","Chevrolet","USA","GT3",2010,8,"Front","RWD","NA"],
+["BMW Z4 GT3","BMW","Germany","GT3",2010,8,"Front","RWD","NA"],
+["Mercedes-Benz SLS AMG GT3","Mercedes-Benz","Germany","GT3",2011,8,"Front","RWD","NA"],
+["Ferrari 458 Italia GT3","Ferrari","Italy","GT3",2011,8,"Mid","RWD","NA"],
+["McLaren MP4-12C GT3","McLaren","UK","GT3",2011,8,"Mid","RWD","Turbo"],
+["Aston Martin V12 Vantage GT3","Aston Martin","UK","GT3",2012,12,"Front","RWD","NA"],
+["Maserati GranTurismo MC GT3","Maserati","Italy","GT3",2012,8,"Front","RWD","NA"],
+["Jaguar XKR GT3","Jaguar","UK","GT3",2012,8,"Front","RWD","NA"],
+["Mercedes-AMG GT3","Mercedes-Benz","Germany","GT3",2015,8,"Front","RWD","NA"],
+["Audi R8 LMS (2015)","Audi","Germany","GT3",2015,10,"Mid","RWD","NA"],
+["Lamborghini Huracan GT3","Lamborghini","Italy","GT3",2015,10,"Mid","RWD","NA"],
+["McLaren 650S GT3","McLaren","UK","GT3",2015,8,"Mid","RWD","Turbo"],
+["Porsche 911 GT3 R (991)","Porsche","Germany","GT3",2016,6,"Rear","RWD","NA"],
+["Ferrari 488 GT3","Ferrari","Italy","GT3",2016,8,"Mid","RWD","Turbo"],
+["BMW M6 GT3","BMW","Germany","GT3",2016,8,"Front","RWD","Turbo"],
+["Lexus RC F GT3","Lexus","Japan","GT3",2017,8,"Front","RWD","NA"],
+["Acura NSX GT3","Acura","Japan","GT3",2017,6,"Mid","RWD","Turbo"],
+["Bentley Continental GT3","Bentley","UK","GT3",2018,8,"Front","RWD","Turbo"],
+["McLaren 720S GT3","McLaren","UK","GT3",2019,8,"Mid","RWD","Turbo"],
+["Aston Martin Vantage GT3 (2019)","Aston Martin","UK","GT3",2019,8,"Front","RWD","Turbo"],
+["Audi R8 LMS GT3 Evo","Audi","Germany","GT3",2019,10,"Mid","RWD","NA"],
+["BMW M4 GT3","BMW","Germany","GT3",2022,6,"Front","RWD","Turbo"],
+["Porsche 911 GT3 R (992)","Porsche","Germany","GT3",2023,6,"Rear","RWD","NA"],
+["Ferrari 296 GT3","Ferrari","Italy","GT3",2023,6,"Mid","RWD","Turbo"],
+["Ford Mustang GT3","Ford","USA","GT3",2024,8,"Front","RWD","NA"],
+["Chevrolet Corvette Z06 GT3.R","Chevrolet","USA","GT3",2024,8,"Mid","RWD","NA"],
+["Aston Martin Vantage GT3 (2024)","Aston Martin","UK","GT3",2024,8,"Front","RWD","Turbo"],
+// ---- Touring / DTM / BTCC / Supercars / NASCAR ----
+["Mercedes-Benz 190E 2.5-16 Evo II DTM","Mercedes-Benz","Germany","Touring",1990,4,"Front","RWD","NA"],
+["Alfa Romeo 155 V6 TI","Alfa Romeo","Italy","Touring",1993,6,"Front","AWD","NA"],
+["Opel Calibra V6 4x4 DTM","Opel","Germany","Touring",1993,6,"Front","AWD","NA"],
+["BMW 320i Super Touring (E36)","BMW","Germany","Touring",1993,4,"Front","RWD","NA"],
+["Volvo 850 Estate BTCC","Volvo","Sweden","Touring",1994,5,"Front","FWD","NA"],
+["Audi A4 Quattro Super Touring","Audi","Germany","Touring",1996,4,"Front","AWD","NA"],
+["AMG-Mercedes C-Class DTM","Mercedes-Benz","Germany","Touring",2000,8,"Front","RWD","NA"],
+["Audi A4 DTM","Audi","Germany","Touring",2004,8,"Front","RWD","NA"],
+["Toyota Camry Cup Car","Toyota","Japan","Touring",2007,8,"Front","RWD","NA"],
+["Chevrolet SS Cup Car","Chevrolet","USA","Touring",2013,8,"Front","RWD","NA"],
+["BMW M4 DTM","BMW","Germany","Touring",2014,8,"Front","RWD","NA"],
+["Holden Commodore ZB Supercar","Holden","Australia","Touring",2018,8,"Front","RWD","NA"],
+["Ford Mustang GT Supercar","Ford","USA","Touring",2019,8,"Front","RWD","NA"],
+["Ford Mustang Cup Car (Gen 7)","Ford","USA","Touring",2022,8,"Front","RWD","NA"],
+["Chevrolet Camaro ZL1 Supercar","Chevrolet","USA","Touring",2023,8,"Front","RWD","NA"],
+// ---- Rally ----
+["Lancia Delta S4","Lancia","Italy","Rally",1985,4,"Mid","AWD","Turbo"],
+["Peugeot 205 T16 E2","Peugeot","France","Rally",1985,4,"Mid","AWD","Turbo"],
+["Ford RS200 Group B","Ford","USA","Rally",1985,4,"Mid","AWD","Turbo"],
+["Audi Sport Quattro S1 E2","Audi","Germany","Rally",1985,5,"Front","AWD","Turbo"],
+["Toyota Celica GT-Four WRC (ST205)","Toyota","Japan","Rally",1994,4,"Front","AWD","Turbo"],
+["Subaru Impreza WRC (GC8)","Subaru","Japan","Rally",1997,4,"Front","AWD","Turbo"],
+["Ford Focus RS WRC","Ford","USA","Rally",1999,4,"Front","AWD","Turbo"],
+["Citroen Xsara WRC","Citroen","France","Rally",2001,4,"Front","AWD","Turbo"],
+["Toyota GR Yaris Rally1","Toyota","Japan","Rally",2022,4,"Front","AWD","Turbo"],
+["Ford Puma Rally1","Ford","USA","Rally",2022,4,"Front","AWD","Turbo"],
+["Hyundai i20 N Rally1","Hyundai","South Korea","Rally",2022,4,"Front","AWD","Turbo"]
+].map(r=>({name:r[0],make:r[1],country:r[2],type:r[3],year:r[4],cyl:r[5],pos:r[6],drive:r[7],asp:r[8]}));
+
+const POOLS = {road:ROAD, race:RACE};
+const LABEL = {road:"Road", race:"Race"};
 const MAX = 8;
-const RACE = new Set(["GT3","GT","Prototype"]);
+const GROUPS = {
+  road:[["Coupe","Convertible"],["Sedan","Wagon","Hatchback"]],
+  race:[["GT3","GT"],["Touring","Rally"]]
+};
 const FORCED = new Set(["Turbo","Supercharged"]);
 const safe = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-// ---- daily pick: fixed seeded shuffle, indexed by local day number ----
+// ---- daily pick ----
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function dayNumber(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
 const EPOCH = Math.floor(Date.UTC(2026,11,16)/86400000); // puzzle #1
-function dailyAnswer(day){
-  const rnd=mulberry(20261216), idx=DATA.map((_,i)=>i);
+const PERMS = {};
+function perm(kind){
+  if(PERMS[kind]) return PERMS[kind];
+  const pool=POOLS[kind], rnd=mulberry(kind==="road"?20261216:61216202), idx=pool.map((_,i)=>i);
   for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
-  const n=((day-EPOCH)%idx.length+idx.length)%idx.length;
-  return DATA[idx[n]];
+  return PERMS[kind]=idx;
+}
+function dailyInfo(day){
+  const n=day-EPOCH, kind=(((n%2)+2)%2===0)?"road":"race", k=Math.floor(n/2), p=perm(kind);
+  return {kind, car:POOLS[kind][p[((k%p.length)+p.length)%p.length]], num:n+1};
 }
 
 // ---- comparison ----
 const ARROW=(g,a)=>g<a?" ↑":" ↓";
-function evaluate(g,a){
+function sameGroup(kind,a,b){return GROUPS[kind].some(gr=>gr.includes(a)&&gr.includes(b))}
+function evaluate(g,a,kind){
   const t=[];
   t.push({l:"Make",v:g.make,c:g.make===a.make?"g":""});
   t.push({l:"Country",v:g.country,c:g.country===a.country?"g":""});
-  t.push({l:"Type",v:g.type,c:g.type===a.type?"g":(RACE.has(g.type)===RACE.has(a.type)?"y":"")});
+  t.push({l:kind==="road"?"Body":"Class",v:g.type,c:g.type===a.type?"g":(sameGroup(kind,g.type,a.type)?"y":"")});
   const dy=Math.abs(g.year-a.year);
   t.push({l:"Year",v:g.year+(dy?ARROW(g.year,a.year):""),c:dy===0?"g":dy<=5?"y":""});
   const dc=Math.abs(g.cyl-a.cyl);
@@ -301,32 +671,40 @@ function evaluate(g,a){
 
 // ---- state ----
 const $=id=>document.getElementById(id);
-let mode="daily", answer, guesses=[], over=false, day=dayNumber();
+let mode="daily", kind="road", answer, guesses=[], over=false, day=dayNumber(), dayNum=1;
 
-function stats(){try{return JSON.parse(safe.get("apexle-stats"))||{played:0,wins:0,streak:0,best:0,last:null,dist:[0,0,0,0,0,0,0,0]}}catch(e){return{played:0,wins:0,streak:0,best:0,last:null,dist:[0,0,0,0,0,0,0,0]}}}
-function saveDaily(){ if(mode==="daily") safe.set("apexle-day-"+day,JSON.stringify(guesses.map(g=>g.name))) }
+function stats(){const d={played:0,wins:0,streak:0,best:0,last:null,dist:[0,0,0,0,0,0,0,0],pierceBest:0,pierceTotal:0};try{return JSON.parse(safe.get("apexle-stats"))||d}catch(e){return d}}
+function saveDaily(){ if(mode==="daily") safe.set("apexle2-day-"+day,JSON.stringify(guesses.map(g=>g.name))) }
 
 function start(m){
-  mode=m; day=dayNumber(); over=false; guesses=[];
+  mode=m; day=dayNumber(); over=false; guesses=[]; parts.length=0;
+  pStart=null;pEnd=null;pPts=0;
   $("board").innerHTML="";
+  ["tDaily","tRoad","tRace"].forEach(id=>$(id).className="");
   if(m==="daily"){
-    answer=dailyAnswer(day);
-    $("modeLine").textContent="Daily car #"+(day-EPOCH+1);
-    let saved=null; try{saved=JSON.parse(safe.get("apexle-day-"+day))}catch(e){}
-    if(saved) saved.forEach(n=>{const c=DATA.find(d=>d.name===n); if(c) addGuess(c,true)});
+    const d=dailyInfo(day); kind=d.kind; answer=d.car; dayNum=d.num;
+    $("tDaily").className="on";
+    $("modeLine").innerHTML='Daily #'+dayNum+' <span class="badge '+kind+'">'+(kind==="road"?"ROAD CAR":"RACE CAR")+'</span> <span style="color:var(--mut);font-size:12px">today\'s mystery is a '+(kind==="road"?"road car":"race car")+'</span>';
+    pLoad();
+    let saved=null; try{saved=JSON.parse(safe.get("apexle2-day-"+day))}catch(e){}
+    if(saved) saved.forEach(n=>{const c=POOLS[kind].find(d=>d.name===n); if(c&&!over) addGuess(c,true)});
   } else {
-    answer=DATA[Math.floor(Math.random()*DATA.length)];
-    $("modeLine").textContent="Practice round (doesn't count toward stats)";
+    kind=m; $(m==="road"?"tRoad":"tRace").className="on";
+    answer=POOLS[kind][Math.floor(Math.random()*POOLS[kind].length)];
+    $("modeLine").innerHTML='Practice <span class="badge '+kind+'">'+(kind==="road"?"ROAD CARS":"RACE CARS")+'</span> <span style="color:var(--mut);font-size:12px">doesn\'t count toward stats</span>';
   }
-  updateCount(); $("guess").disabled=false; $("go").disabled=false; $("guess").value="";
+  $("guess").placeholder=kind==="road"?"Type a road car, e.g. Ferrari F40":"Type a race car, e.g. Porsche 919";
+  $("foot").textContent=POOLS[kind].length+" "+(kind==="road"?"road":"race")+" cars in this game.";
+  updateCount(); $("guess").disabled=false; $("go").disabled=false; $("guess").value=""; $("sugg").style.display="none";
   if(over) lock();
 }
 function updateCount(){$("count").textContent=guesses.length+" / "+MAX+" guesses"}
 function lock(){$("guess").disabled=true;$("go").disabled=true}
 
 function addGuess(car,silent){
+  if(!silent) pBegin();
   guesses.push(car);
-  const row=evaluate(car,answer);
+  const row=evaluate(car,answer,kind);
   const el=document.createElement("div"); el.className="guess";
   el.innerHTML='<div class="gname"></div><div class="tiles"></div>';
   el.firstChild.textContent=car.name;
@@ -334,53 +712,57 @@ function addGuess(car,silent){
   $("board").prepend(el);
   updateCount();
   const won=car===answer;
-  if(won||guesses.length>=MAX){over=true;lock(); if(!silent){recordResult(won); saveDaily(); setTimeout(()=>showEnd(won),won?900:900)} else {saveDaily()} }
+  if(won||guesses.length>=MAX){over=true;lock(); if(!silent){pFinish(won); recordResult(won,pPts); saveDaily(); setTimeout(()=>showEnd(won),900)} else saveDaily() }
   else saveDaily();
 }
 
-function recordResult(won){
+function recordResult(won,pts){
   if(mode!=="daily") return;
   const s=stats(); s.played++;
-  if(won){s.wins++; s.dist[guesses.length-1]++; s.streak=(s.last===day-1)?s.streak+1:1; s.best=Math.max(s.best,s.streak)} else s.streak=0;
+  if(won){s.pierceBest=Math.max(s.pierceBest||0,pts); s.pierceTotal=(s.pierceTotal||0)+pts; s.wins++; s.dist[guesses.length-1]++; s.streak=(s.last===day-1)?s.streak+1:1; s.best=Math.max(s.best,s.streak)} else s.streak=0;
   s.last=day; safe.set("apexle-stats",JSON.stringify(s));
 }
 
 function shareText(won){
   const sq={g:"🟩",y:"🟨","":"⬛"};
-  const head=(mode==="daily"?"Apexle #"+(day-EPOCH+1):"Apexle (practice)")+" "+(won?guesses.length:"X")+"/"+MAX;
-  return head+"\n"+guesses.map(g=>evaluate(g,answer).map(t=>sq[t.c]).join("")).join("\n");
+  const tag=kind==="road"?"🚗 Road":"🏁 Race";
+  const head=(mode==="daily"?"Apexle #"+dayNum+" "+tag:"Apexle practice "+tag)+" "+(won?guesses.length:"X")+"/"+MAX+" \ud83d\udd25"+pPts;
+  return head+"\n"+guesses.map(g=>evaluate(g,answer,kind).map(t=>sq[t.c]).join("")).join("\n");
 }
 
+function statsHtml(s){return [["Played",s.played],["Win %",s.played?Math.round(100*s.wins/s.played):0],["Streak",s.streak],["Best streak",s.best],["Pierce best",s.pierceBest||0]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("")}
 function showEnd(won){
   const s=stats();
   $("endTitle").textContent=won?"Checkered flag! 🏁":"Out of fuel";
   $("endAns").textContent=answer.name;
   $("endSub").textContent=answer.year+" · "+answer.type+" · "+answer.cyl+"-cyl "+answer.asp+" · "+answer.pos+"-engine "+answer.drive;
-  $("endStats").innerHTML=[["Played",s.played],["Win %",s.played?Math.round(100*s.wins/s.played):0],["Streak",s.streak],["Best",s.best]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+  $("endStats").innerHTML=statsHtml(s);
+  $("endPierce").textContent=pStart===null?"":(won?"\ud83d\udd25 Pierce Meter: "+pPts+" pts":"\ud83d\udd25 Pierce Meter: 0 pts")+" \u00b7 time "+fmt(((pEnd||Date.now())-pStart)/1000);
+  $("bShare").style.display="";
   $("bShare").onclick=()=>{const t=shareText(won);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{$("bShare").textContent="Copied!"},()=>{prompt("Copy your result:",t)})};
   $("bShare").textContent="Copy result";
   $("next").textContent=mode==="daily"?"Next car at local midnight.":"";
   $("dEnd").showModal();
 }
 
-// ---- autocomplete ----
+// ---- autocomplete (only the current game's pool) ----
 let sel=-1, matches=[];
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
-DATA.forEach(d=>d._n=norm(d.name+" "+d.make));
+[ROAD,RACE].forEach(p=>p.forEach(d=>d._n=norm(d.name+" "+d.make)));
 function renderSugg(){
   const q=norm($("guess").value), box=$("sugg");
   if(!q){box.style.display="none";matches=[];return}
   const toks=q.split(" "), used=new Set(guesses.map(g=>g.name));
-  matches=DATA.filter(d=>!used.has(d.name)&&toks.every(t=>d._n.includes(t))).slice(0,8);
+  matches=POOLS[kind].filter(d=>!used.has(d.name)&&toks.every(t=>d._n.includes(t))).slice(0,8);
   sel=matches.length?0:-1;
   box.innerHTML=""; matches.forEach((m,i)=>{const d=document.createElement("div");d.className=i===sel?"on":"";d.innerHTML='<span></span><small></small>';d.children[0].textContent=m.name;d.children[1].textContent=m.year;d.onmousedown=e=>{e.preventDefault();pick(m)};box.appendChild(d)});
   box.style.display=matches.length?"block":"none";
 }
-function pick(m){$("guess").value="";$("sugg").style.display="none";matches=[];if(!over)addGuess(m)}
+function pick(m){ if(!m||over) return; $("guess").value="";$("sugg").style.display="none";matches=[];addGuess(m) }
 function submit(){
   const q=norm($("guess").value); if(!q||over) return;
-  const exact=DATA.find(d=>norm(d.name)===q&&!guesses.includes(d));
-  pick(exact||matches[Math.max(sel,0)]||matches[0]||null) ;
+  const exact=POOLS[kind].find(d=>norm(d.name)===q&&!guesses.includes(d));
+  pick(exact||matches[Math.max(sel,0)]||null);
 }
 $("guess").addEventListener("input",renderSugg);
 $("guess").addEventListener("keydown",e=>{
@@ -392,21 +774,118 @@ $("guess").addEventListener("keydown",e=>{
 function hl(){[...$("sugg").children].forEach((c,i)=>c.className=i===sel?"on":"")}
 $("guess").addEventListener("blur",()=>setTimeout(()=>$("sugg").style.display="none",120));
 $("go").onclick=submit;
-// pick(null) guard
-const _pick=pick; pick=function(m){ if(!m) return; _pick(m) };
+
+
+// ---- Pierce Meter ----
+const PIERCE_SECS = 180;
+let pStart=null, pEnd=null, pPts=0;
+const parts=[];
+const fmt=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")};
+const pKey=()=>"apexle2-pierce-"+day;
+function pLoad(){ try{const o=JSON.parse(safe.get(pKey())); if(o){pStart=o.start;pEnd=o.end||null;pPts=o.pts||0}}catch(e){} }
+function pSave(){ if(mode==="daily") safe.set(pKey(),JSON.stringify({start:pStart,end:pEnd,pts:pPts})) }
+function pBegin(){ if(pStart===null&&!over){pStart=Date.now();pSave()} }
+function pFraction(){ if(pStart===null) return 1; return Math.max(0,1-(((pEnd||Date.now())-pStart)/1000)/PIERCE_SECS) }
+function pFinish(won){ if(pStart===null) pStart=Date.now(); pEnd=Date.now(); pPts=won?Math.round(100*pFraction()):0; pSave(); }
+$("guess").addEventListener("input",pBegin);
+
+const cv=$("pcanvas"), cx=cv.getContext("2d"), DPR=Math.min(window.devicePixelRatio||1,2);
+cv.width=130*DPR; cv.height=130*DPR; cx.scale(DPR,DPR);
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function flamePath(c,mx,base,w,h,wob,tip){
+  c.beginPath();
+  c.moveTo(mx-w/2,base);
+  c.bezierCurveTo(mx-w/2-4,base-h*0.45,mx-w*0.15+wob,base-h*0.7,mx+tip,base-h);
+  c.bezierCurveTo(mx+w*0.15+wob,base-h*0.7,mx+w/2+4,base-h*0.45,mx+w/2,base);
+  c.quadraticCurveTo(mx,base+9,mx-w/2,base);
+  c.closePath();
+}
+function drawMeter(ts){
+  const t=ts/1000, f=pFraction(), c=cx, mx=65, base=114;
+  const h=38+66*f, w=30+32*f, calm=0.3+0.7*f;
+  c.clearRect(0,0,130,130);
+  c.globalCompositeOperation="source-over"; c.globalAlpha=1;
+  // ground shadow
+  c.fillStyle="rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(mx,base+8,w*0.7,4,0,0,7); c.fill();
+  // glow
+  const gl=c.createRadialGradient(mx,base-h*0.4,2,mx,base-h*0.4,28+56*f);
+  gl.addColorStop(0,"hsla(28,100%,55%,"+(0.38*f)+")"); gl.addColorStop(1,"hsla(20,100%,50%,0)");
+  c.fillStyle=gl; c.fillRect(0,0,130,130);
+  // outer body
+  const wob=Math.sin(t*(4+6*f))*3*calm, tip=Math.sin(t*(5+7*f))*7*calm+Math.sin(t*13)*2*f;
+  const hue=lerp(4,22,f);
+  const g=c.createLinearGradient(0,base,0,base-h);
+  g.addColorStop(0,"hsl("+(hue-2)+","+lerp(45,100,f)+"%,"+lerp(24,44,f)+"%)");
+  g.addColorStop(1,"hsl("+(hue+14)+",100%,"+lerp(30,55,f)+"%)");
+  flamePath(c,mx,base,w,h,wob,tip); c.fillStyle=g; c.fill();
+  // inner flame
+  c.globalAlpha=0.2+0.8*f;
+  const g2=c.createLinearGradient(0,base,0,base-h*0.62);
+  g2.addColorStop(0,"hsl(48,100%,62%)"); g2.addColorStop(1,"hsl(30,100%,55%)");
+  flamePath(c,mx,base,w*0.58,h*0.62,wob*0.6,tip*0.55); c.fillStyle=g2; c.fill();
+  // hot core
+  if(f>0.7){ c.globalAlpha=(f-0.7)/0.3*0.9; flamePath(c,mx,base,w*0.28,h*0.34,wob*0.3,tip*0.25); c.fillStyle="hsl(55,100%,88%)"; c.fill(); }
+  c.globalAlpha=1;
+  // particles
+  const rate=f*2.4, n=Math.floor(rate)+(Math.random()<rate%1?1:0);
+  for(let i=0;i<n&&parts.length<170;i++) parts.push({x:mx+(Math.random()-.5)*w*0.7,y:base-h*0.25-Math.random()*h*0.3,vx:(Math.random()-.5)*0.5,vy:-(0.5+Math.random()*(0.8+f)),life:0,max:30+Math.random()*40,s:1.4+Math.random()*(1.8+3*f),spark:Math.random()<0.18,ph:Math.random()*6});
+  if(f<0.25&&Math.random()<0.06) parts.push({smoke:true,x:mx+(Math.random()-.5)*6,y:base-h,vx:(Math.random()-.5)*0.2,vy:-0.35,life:0,max:80,s:3,ph:Math.random()*6});
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i]; p.life++; p.x+=p.vx+Math.sin(p.life*0.2+p.ph)*0.25; p.y+=p.vy*(p.spark?1.5:1);
+    if(p.life>p.max){parts.splice(i,1);continue}
+    const k=p.life/p.max, a=1-k;
+    if(p.smoke){ c.globalCompositeOperation="source-over"; c.fillStyle="rgba(160,160,170,"+(a*0.25)+")"; c.beginPath(); c.arc(p.x,p.y,p.s*(1+k*1.5),0,7); c.fill(); continue }
+    c.globalCompositeOperation="lighter";
+    c.fillStyle=p.spark?"hsla(52,100%,75%,"+a+")":"hsla("+lerp(52,8,k)+",100%,52%,"+(a*0.75)+")";
+    c.beginPath(); c.arc(p.x,p.y,(p.spark?1.1:p.s)*(1-k*0.55),0,7); c.fill();
+  }
+  c.globalCompositeOperation="source-over";
+  // face
+  const fy=base-h*0.36, ex=w*0.19, er=lerp(2.5,3.8,f), ink="#2a0d05";
+  const bs=clamp((f-0.5)*2,-1,1)*3.5, look=f<0.35?1.2:0;
+  [-1,1].forEach(sd=>{
+    const x=mx+sd*ex;
+    c.fillStyle="#fff"; c.beginPath(); c.arc(x,fy,er+1.2,0,7); c.fill();
+    c.fillStyle=ink; c.beginPath(); c.arc(x+(f>0.7?sd*0.4:0),fy+look,er*0.58,0,7); c.fill();
+    c.strokeStyle=ink; c.lineWidth=1.7; c.lineCap="round"; c.beginPath();
+    c.moveTo(x-sd*5,fy-er-3.5-bs); c.lineTo(x+sd*3.5,fy-er-3.5+bs); c.stroke();
+    if(f<0.3){ const ty=fy+er+1+((t*22+(sd>0?7:0))%13); c.fillStyle="rgba(140,200,255,.9)"; c.beginPath(); c.arc(x+sd*1.5,ty,1.7,0,7); c.fill(); }
+  });
+  const my=fy+h*0.2, mw=w*0.17, curve=(f-0.5)*26;
+  c.strokeStyle=ink; c.lineWidth=2.1; c.beginPath(); c.moveTo(mx-mw,my); c.quadraticCurveTo(mx,my+curve,mx+mw,my); c.stroke();
+}
+
+function pUpdate(ts){
+  const f=pFraction(), started=pStart!==null;
+  const left=started?Math.max(0,PIERCE_SECS-(((pEnd||Date.now())-pStart)/1000)):PIERCE_SECS;
+  $("pTime").textContent=fmt(started?Math.ceil(left):PIERCE_SECS);
+  const live=over?pPts:Math.round(100*f);
+  $("pPts").textContent=live+" pts";
+  $("pBar").style.width=(f*100)+"%";
+  $("pTime").style.color=f>0.5?"#fff":f>0.2?"#ffb15c":"#ff6a5c";
+  let msg;
+  if(over) msg=pPts>0?"Checkered flag! +"+pPts+" points.":(guesses[guesses.length-1]===answer?"Finished after the flame died. No points this time.":"No points this round.");
+  else if(!started) msg="Timer starts when you start typing. Faster win = more points.";
+  else if(left<=0) msg="Burned out. You can still finish, but it's worth 0.";
+  else msg="Win before it burns out. Points = what's left of the flame.";
+  if($("pMsg").textContent!==msg) $("pMsg").textContent=msg;
+  drawMeter(ts);
+  requestAnimationFrame(pUpdate);
+}
+requestAnimationFrame(pUpdate);
 
 // ---- buttons / dialogs ----
+$("tDaily").onclick=()=>start("daily");
+$("tRoad").onclick=()=>{start("road");$("guess").focus()};
+$("tRace").onclick=()=>{start("race");$("guess").focus()};
 $("bHelp").onclick=()=>$("dHelp").showModal();
-$("bPractice").onclick=()=>{start("practice");$("guess").focus()};
 $("bStats").onclick=()=>{
   if(mode==="daily"&&over){showEnd(guesses[guesses.length-1]===answer)}
-  else{const s=stats();$("endTitle").textContent="Your stats";$("endAns").textContent="";$("endSub").textContent="Guess distribution: "+s.dist.map((n,i)=>(i+1)+":"+n).join("  ");
-    $("endStats").innerHTML=[["Played",s.played],["Win %",s.played?Math.round(100*s.wins/s.played):0],["Streak",s.streak],["Best",s.best]].map(x=>'<div><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
-    $("bShare").style.display="none";$("next").textContent="";$("dEnd").showModal();$("dEnd").addEventListener("close",()=>{$("bShare").style.display=""},{once:true})}
+  else{const s=stats();$("endTitle").textContent="Your stats";$("endAns").textContent="";$("endPierce").textContent="";$("endSub").textContent="Guess distribution: "+s.dist.map((n,i)=>(i+1)+":"+n).join("  ");
+    $("endStats").innerHTML=statsHtml(s);$("bShare").style.display="none";$("next").textContent="";$("dEnd").showModal()}
 };
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 if(!safe.get("apexle-seen")){safe.set("apexle-seen","1");setTimeout(()=>$("dHelp").showModal(),300)}
-// Practice end: after a practice round, show "Random car" again via the same button
 start("daily");
 </script>
 </body>
